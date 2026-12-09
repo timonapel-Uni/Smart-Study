@@ -27,6 +27,7 @@
     --muted:#7d6a58;
     --ok:#5f8a4a;
     --bad:#b84a3a;
+    --warn:#c98a1e;
   }
   body{
     margin:0;
@@ -166,6 +167,7 @@
   .subtile.wide .st-ico{width:72px;height:72px;font-size:38px}
   .st-name{font-family:"Playfair Display",Georgia,serif;font-size:19px;color:var(--accent-dark);line-height:1.2}
   .subtile.wide .st-name{font-size:24px}
+  .subpanel.subhidden{display:none}
 
   /* Grundelemente */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -205,6 +207,7 @@
   mark{background:#f1d68a;padding:0 2px;border-radius:3px;color:var(--text)}
   .ok{color:var(--ok);font-weight:bold}
   .bad{color:var(--bad);font-weight:bold}
+  .hint{display:block;margin-top:10px}
 
   /* Zeitstrahl */
   .tl-track{position:relative;height:30px;background:#e9dcc5;border-radius:15px;overflow:hidden;margin:12px 0 6px}
@@ -213,12 +216,46 @@
   .tl-marker{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);transform:translateX(-50%)}
   .tl-labels{display:flex;justify-content:space-between;font-size:13px}
 
+  /* Kalender */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .cal-head b{font-family:"Playfair Display",Georgia,serif;color:var(--accent-dark);font-size:18px;text-align:center}
+  .cal-head button{min-height:40px;width:44px;padding:0;font-size:20px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-wd{text-align:center;font-size:12px;color:var(--muted);font-weight:bold;padding:4px 0}
+  .cal-cell{
+    width:100%;min-height:52px;padding:4px 2px;border:1px solid #e8dcc6;border-radius:10px;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:14px;color:var(--text);cursor:pointer;
+  }
+  .cal-cell:hover{background:#f6ecd9}
+  .cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
+  .cal-cell.today{border:2px solid var(--accent)}
+  .cal-cell.sel{background:var(--tile)}
+  .cal-cell.has-ex{background:#f6dcd5}
+  .cal-cell.has-ab{background:#fbe9c6}
+  .cal-num{font-weight:bold}
+  .cal-dots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:8px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+  .dot.ex{background:var(--bad)}
+  .dot.ab{background:var(--warn)}
+  .dot.lr{background:var(--ok)}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+  .cal-legend span{display:flex;align-items:center;gap:6px}
+  .cal-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e8dcc6;font-size:14px}
+  .cal-item input[type=checkbox]{margin-top:2px;flex:0 0 22px}
+  .cal-tag{font-size:11px;font-weight:bold;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+  .tag-ex{background:var(--bad)}
+  .tag-ab{background:var(--warn)}
+  .tag-lr{background:var(--ok)}
+  .cal-add{margin-top:14px}
+  .cal-add summary{cursor:pointer;font-weight:bold;color:var(--accent-dark);padding:6px 0}
+
   /* Semesterplan */
   .sem-row{margin:12px 0}
   .sem-label{display:flex;justify-content:space-between;font-size:14px;gap:8px}
   .sem-bar{height:12px;background:#e8dcc6;border-radius:6px;overflow:hidden;margin-top:4px}
   .sem-bar div{height:100%;background:#7d9b5a}
-  .sem-bar div.over{background:#c9a24a}
+  .sem-bar div.over{background:var(--warn)}
 
   /* Wochenansicht & Aufgaben */
   .week-head{font-family:"Playfair Display",Georgia,serif;color:var(--accent-dark);margin:16px 0 4px;font-size:16px}
@@ -236,11 +273,6 @@
   /* Materialsuche */
   .mat-hit{padding:10px 0;border-bottom:1px solid #e8dcc6;font-size:14px}
   .mat-hit .snip{margin:4px 0;word-break:break-word}
-
-  /* Lernkarten-Hinweis */
-  .hint{display:block;margin-top:10px}
-
-  .subpanel.subhidden{display:none}
 
   @media (max-width:600px){
     main{padding:14px 12px 30px}
@@ -261,6 +293,9 @@
     .st-name{font-size:16px}
     .stat{font-size:22px}
     .grid{grid-template-columns:1fr 1fr}
+    .cal-cell{min-height:42px;font-size:13px}
+    .cal-cell .dot{width:6px;height:6px}
+    .cal-grid{gap:3px}
   }
 </style>
 </head>
@@ -292,6 +327,33 @@
       <small id="tl-info"></small>
     </div>
 
+    <!-- KALENDER -->
+    <div class="card">
+      <div class="cal-head">
+        <button onclick="calShift(-1)">‹</button>
+        <b id="cal-title"></b>
+        <button onclick="calShift(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <span><i class="dot ex"></i>Klausur</span>
+        <span><i class="dot ab"></i>Abgabe</span>
+        <span><i class="dot lr"></i>Lernaufgabe</span>
+        <button onclick="calGoToday()" style="margin-left:auto;min-height:36px;padding:6px 12px">Heute</button>
+      </div>
+      <div id="cal-day"></div>
+      <details class="cal-add">
+        <summary>+ Abgabe eintragen</summary>
+        <div class="row" style="margin-top:8px">
+          <input id="cal-date" type="date">
+          <select id="cal-module"></select>
+          <input id="cal-text" placeholder="z. B. Hausarbeit Kapitel 2 abgeben">
+        </div>
+        <button class="primary" onclick="addDeadline()">Abgabe speichern</button>
+        <br><small>Abgaben lassen sich im Lernplan wieder löschen.</small>
+      </details>
+    </div>
+
     <div class="tiles">
       <button class="tile big" data-tab="dash">
         <div class="ico">📊</div>
@@ -311,7 +373,7 @@
 
       <button class="tile wide" data-tab="plan">
         <div class="ico">🗓️</div>
-        <div><h3>Lernplan</h3><p>Automatische Wiederholungen vor jeder Klausur, Wochenansicht und eigene Aufgaben</p></div>
+        <div><h3>Lernplan</h3><p>Automatische Wiederholungen vor jeder Klausur, Wochenansicht, Abgaben und eigene Aufgaben</p></div>
       </button>
 
       <button class="tile" data-tab="karten">
@@ -413,10 +475,14 @@
       <button class="primary" onclick="generatePlan()" style="margin-top:8px">Plan erstellen</button>
     </div>
     <div class="card">
-      <b>Eigene Aufgabe</b>
+      <b>Eigene Aufgabe oder Abgabe</b>
       <div class="row" style="margin-top:8px">
         <input id="p-date" type="date">
         <select id="p-module"></select>
+        <select id="p-kind">
+          <option value="lernen">Lernaufgabe</option>
+          <option value="abgabe">Abgabe</option>
+        </select>
         <input id="p-text" placeholder="z. B. Kapitel 4 durcharbeiten">
       </div>
       <button class="primary" onclick="addTask()">Hinzufügen</button>
@@ -599,11 +665,14 @@ let tasks     = store.get('tasks', []);
 let reviews   = store.get('reviews', []);
 let settings  = { target: 180, semester: 1, apiKey: '', model: 'claude-haiku-5-5', ...store.get('settings', {}) };
 if (!settings.model || settings.model === 'claude-sonnet-4-5') settings.model = 'claude-haiku-5-5';
-let session   = null;
-let planView  = 'list';
-let matViewId = null;
-let lastSel   = '';
+
+let session      = null;
+let planView     = 'list';
+let matViewId    = null;
+let lastSel      = '';
 let examQuestion = '';
+let calRef       = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let calSel       = todayStr();
 
 function persist() {
   store.set('modules', modules);
@@ -651,6 +720,7 @@ function countdown(e) {
   return `noch ${d} Tage und ${h} Std.`;
 }
 function sortedExams() { return exams.slice().sort((a, b) => examTime(a) - examTime(b)); }
+function isDeadline(x) { return x.kind === 'abgabe'; }
 function weekStart(s) {
   const d = new Date(s + 'T00:00');
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -664,7 +734,7 @@ function setOptions(sel, html) {
 function fillSelects() {
   const opts = modules.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')
                || '<option value="">Erst Modul anlegen</option>';
-  ['#e-module', '#l-module', '#k-module', '#c-module', '#p-module'].forEach(s => setOptions($(s), opts));
+  ['#e-module', '#l-module', '#k-module', '#c-module', '#p-module', '#cal-module'].forEach(s => setOptions($(s), opts));
 }
 function materialContext(mid) {
   return materials.filter(m => m.moduleId === mid)
@@ -851,7 +921,7 @@ function exportICS() {
       `UID:task-${x.id}@smart-study`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`,
-      `SUMMARY:${icsEsc('Lernen: ' + x.text)}`,
+      `SUMMARY:${icsEsc((isDeadline(x) ? 'Abgabe: ' : 'Lernen: ') + x.text)}`,
       `DESCRIPTION:${icsEsc(modName(x.moduleId))}`,
       'END:VEVENT');
   });
@@ -875,21 +945,29 @@ async function requestNotif() {
   renderPlan();
   checkReminders();
 }
+function reminderItems() {
+  const items = sortedExams().map(e => ({
+    id: e.id, date: e.date,
+    label: `Klausur ${modName(e.moduleId)}${e.time ? ' um ' + e.time : ''}`
+  }));
+  tasks.filter(x => !x.done && isDeadline(x)).forEach(x => items.push({
+    id: x.id, date: x.date, label: `Abgabe: ${x.text}`
+  }));
+  return items;
+}
 function checkReminders() {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const t = todayStr();
   const sent = store.get('notified', {});
   let changed = false;
-  sortedExams().forEach(e => {
-    const d = daysBetween(t, e.date);
+  reminderItems().forEach(it => {
+    const d = daysBetween(t, it.date);
     if (d < 0 || d > 1) return;
-    const key = `${e.id}-${t}`;
+    const key = `${it.id}-${t}`;
     if (sent[key]) return;
     sent[key] = true; changed = true;
     try {
-      new Notification('Smart Study', {
-        body: `${d === 0 ? 'Heute' : 'Morgen'}: Klausur ${modName(e.moduleId)}${e.time ? ' um ' + e.time : ''}`
-      });
+      new Notification('Smart Study', { body: `${d === 0 ? 'Heute' : 'Morgen'}: ${it.label}` });
     } catch { /* Gerät unterstützt die Anzeige nicht */ }
   });
   if (changed) store.set('notified', sent);
@@ -898,11 +976,18 @@ function checkReminders() {
 /* ---------- Hinweise auf der Startseite ---------- */
 function renderAlerts() {
   const t = todayStr(), lines = [];
+  const when = days => days === 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
+
   sortedExams().forEach(e => {
     const days = daysBetween(t, e.date);
     if (days >= 0 && days <= 7) {
-      const when = days === 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
-      lines.push(`📝 Klausur <b>${esc(modName(e.moduleId))}</b> ${when} (${fmtDate(e)})`);
+      lines.push(`📝 Klausur <b>${esc(modName(e.moduleId))}</b> ${when(days)} (${fmtDate(e)})`);
+    }
+  });
+  tasks.filter(x => !x.done && isDeadline(x)).forEach(x => {
+    const days = daysBetween(t, x.date);
+    if (days >= 0 && days <= 7) {
+      lines.push(`📎 Abgabe <b>${esc(x.text)}</b> ${when(days)} (${fmtISO(x.date)})`);
     }
   });
   const overdue = tasks.filter(x => !x.done && x.date < t).length;
@@ -933,7 +1018,7 @@ function generatePlan() {
       if (d < today) return;
       if (tasks.some(t => t.examId === e.id && t.date === d)) return;
       tasks.push({
-        id: uid(), date: d, moduleId: e.moduleId, examId: e.id, done: false,
+        id: uid(), date: d, moduleId: e.moduleId, examId: e.id, done: false, kind: 'lernen',
         text: off === 1
           ? `Generalprobe: Karten & Altklausuren – ${modName(e.moduleId)}`
           : `Wiederholen (Karten + Skript) – ${modName(e.moduleId)}`
@@ -948,7 +1033,7 @@ function generatePlan() {
 function addTask() {
   const d = $('#p-date').value, mid = $('#p-module').value, text = $('#p-text').value.trim();
   if (!d || !text) return alert('Datum und Aufgabe angeben');
-  tasks.push({ id: uid(), date: d, moduleId: mid, text, done: false, examId: null });
+  tasks.push({ id: uid(), date: d, moduleId: mid, text, done: false, examId: null, kind: $('#p-kind').value });
   persist();
   $('#p-text').value = '';
   renderAll();
@@ -956,6 +1041,7 @@ function addTask() {
 
 function toggleTask(id) {
   const t = tasks.find(x => x.id === id);
+  if (!t) return;
   t.done = !t.done;
   persist(); renderAll();
 }
@@ -987,6 +1073,7 @@ function renderPlan() {
      <small>Status: ${notifStatus()}. Auf dem iPhone funktionieren Benachrichtigungen nur, wenn die App zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer).</small>`;
 
   const sorted = tasks.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const label = x => (isDeadline(x) ? '📎 Abgabe: ' : '') + esc(x.text);
 
   $('#p-table').innerHTML =
     `<tr><th>Datum</th><th>Aufgabe</th><th>✓</th><th></th></tr>` +
@@ -994,7 +1081,7 @@ function renderPlan() {
       const overdue = !x.done && x.date < today;
       return `<tr style="${overdue ? 'background:#f6dcd5' : ''}">
         <td>${fmtISO(x.date)}${overdue ? '<br><small>überfällig</small>' : ''}<br><small>${esc(modName(x.moduleId))}</small></td>
-        <td>${esc(x.text)}</td>
+        <td>${label(x)}</td>
         <td><input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggleTask('${x.id}')"></td>
         <td><button class="del" onclick="delItem('tasks','${x.id}')">×</button></td>
       </tr>`;
@@ -1010,7 +1097,7 @@ function renderPlan() {
     `<div class="week-head">${fmtISO(k)} – ${fmtISO(addDays(k, 6))}</div>` +
     groups[k].map(x => `<div class="task-line${x.done ? ' done' : ''}">
         <input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggleTask('${x.id}')">
-        <div><b>${fmtISO(x.date)}</b> · ${esc(x.text)}<br>
+        <div><b>${fmtISO(x.date)}</b> · ${label(x)}<br>
           <small>${esc(modName(x.moduleId))}${!x.done && x.date < today ? ' · überfällig' : ''}</small></div>
       </div>`).join('')
   ).join('') || '<i>Keine Aufgaben</i>';
@@ -1019,6 +1106,98 @@ function renderPlan() {
   $('#p-week').classList.toggle('hidden', planView !== 'week');
   $('#pv-list').className = planView === 'list' ? 'primary' : '';
   $('#pv-week').className = planView === 'week' ? 'primary' : '';
+}
+
+/* ---------- Kalender (Startseite) ---------- */
+const emptyDay = () => ({ ex: [], ab: [], lr: [] });
+
+function calEvents() {
+  const map = {};
+  const add = (d, type, item) => {
+    if (!map[d]) map[d] = emptyDay();
+    map[d][type].push(item);
+  };
+  exams.forEach(e => add(e.date, 'ex', e));
+  tasks.filter(x => !x.done).forEach(x => add(x.date, isDeadline(x) ? 'ab' : 'lr', x));
+  return map;
+}
+
+function calShift(n) {
+  calRef = new Date(calRef.getFullYear(), calRef.getMonth() + n, 1);
+  calSel = null;
+  renderCalendar();
+}
+
+function calGoToday() {
+  const now = new Date();
+  calRef = new Date(now.getFullYear(), now.getMonth(), 1);
+  calSel = todayStr();
+  renderCalendar();
+}
+
+function calSelect(iso) {
+  calSel = iso;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = $('#cal-grid');
+  if (!grid) return;
+  const y = calRef.getFullYear(), m = calRef.getMonth();
+  $('#cal-title').textContent = calRef.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+
+  const ev = calEvents();
+  const t = todayStr();
+  const pad2 = n => String(n).padStart(2, '0');
+  let html = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<div class="cal-wd">${w}</div>`).join('');
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+
+  for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+
+  for (let d = 1; d <= days; d++) {
+    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const e = ev[iso] || emptyDay();
+    const cls = ['cal-cell',
+      iso === t ? 'today' : '',
+      iso === calSel ? 'sel' : '',
+      e.ex.length ? 'has-ex' : '',
+      (!e.ex.length && e.ab.length) ? 'has-ab' : ''].join(' ');
+    html += `<button class="${cls}" onclick="calSelect('${iso}')">
+      <span class="cal-num">${d}</span>
+      <span class="cal-dots">${e.ex.length ? '<i class="dot ex"></i>' : ''}${e.ab.length ? '<i class="dot ab"></i>' : ''}${e.lr.length ? '<i class="dot lr"></i>' : ''}</span>
+    </button>`;
+  }
+  grid.innerHTML = html;
+  renderCalDay(ev);
+}
+
+function renderCalDay(ev) {
+  const d = calSel || todayStr();
+  const e = (ev || calEvents())[d] || emptyDay();
+  const items = [
+    ...e.ex.map(x => `<div class="cal-item"><span class="cal-tag tag-ex">Klausur</span>
+      <div><b>${esc(modName(x.moduleId))}</b>${x.time ? ' · ' + esc(x.time) : ''}${x.room ? '<br><small>' + esc(x.room) + '</small>' : ''}</div></div>`),
+    ...e.ab.map(x => `<div class="cal-item"><span class="cal-tag tag-ab">Abgabe</span>
+      <div><input type="checkbox" onchange="toggleTask('${x.id}')"> <b>${esc(x.text)}</b><br><small>${esc(modName(x.moduleId))}</small></div></div>`),
+    ...e.lr.map(x => `<div class="cal-item"><span class="cal-tag tag-lr">Lernen</span>
+      <div><input type="checkbox" onchange="toggleTask('${x.id}')"> ${esc(x.text)}<br><small>${esc(modName(x.moduleId))}</small></div></div>`)
+  ];
+  $('#cal-day').innerHTML = `<div class="week-head">${fmtISO(d)}</div>` +
+    (items.join('') || '<small>Keine Termine an diesem Tag.</small>');
+}
+
+function addDeadline() {
+  const d = $('#cal-date').value;
+  const mid = $('#cal-module').value;
+  const text = $('#cal-text').value.trim();
+  if (!d || !text) return alert('Datum und Bezeichnung der Abgabe angeben');
+  tasks.push({ id: uid(), date: d, moduleId: mid, text, done: false, examId: null, kind: 'abgabe' });
+  persist();
+  $('#cal-text').value = '';
+  calSel = d;
+  calRef = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, 1);
+  renderAll();
 }
 
 /* ---------- Karteikarten ---------- */
@@ -1399,7 +1578,7 @@ function exportData() {
   settings.lastExport = todayStr();
   persist();
   const data = {
-    version: 3, exported: todayStr(),
+    version: 4, exported: todayStr(),
     modules, exams, materials, cards, tasks, reviews,
     settings: { ...settings, apiKey: '' }   // API-Schlüssel wird bewusst nicht exportiert
   };
@@ -1522,6 +1701,7 @@ function renderAll() {
   renderAlerts();
   renderDash();
   renderTimeline();
+  renderCalendar();
   renderModules();
   renderSemesters();
   renderCalc();
@@ -1536,10 +1716,11 @@ $('#s-target').value = settings.target;
 $('#s-semester').value = settings.semester;
 $('#s-key').value = settings.apiKey;
 $('#s-model').value = settings.model;
+$('#cal-date').value = todayStr();
 renderAll();
 checkReminders();
 setInterval(() => {
-  renderDash(); renderTimeline(); renderExams(); renderPlan(); renderAlerts(); checkReminders();
+  renderDash(); renderTimeline(); renderCalendar(); renderExams(); renderPlan(); renderAlerts(); checkReminders();
 }, 60000);
 </script>
 

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Studien-Cockpit">
+<meta name="theme-color" content="#1e3a8a">
+<title>Studien-Cockpit</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#f4f6fb;color:#222;padding-bottom:env(safe-area-inset-bottom)}
+  header{background:#1e3a8a;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+  header h2{margin:0;font-size:20px}
+  nav{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;position:sticky;top:0;z-index:5}
+  nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:8px;font-size:15px}
+  nav button.active{background:#1e3a8a;color:#fff}
+  main{padding:16px;max-width:1000px;margin:auto}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{font-size:26px;font-weight:700;color:#1e3a8a;margin-top:6px;word-break:break-word}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .row > *{flex:1 1 140px;min-width:0}
+  .row > .auto{flex:0 0 auto}
+  input,select,textarea{padding:10px;border:1px solid #bbb;border-radius:8px;font-size:16px;background:#fff;max-width:100%}
+  input:not([type=checkbox]):not([type=file]),select{width:100%}
+  input[type=checkbox]{width:22px;height:22px}
+  input.num-sm{width:90px;flex:0 0 auto}
+  textarea{width:100%;min-height:90px}
+  button{padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:15px}
+  button.primary{background:#1e3a8a;color:#fff;border:0}
+  button.del{background:#dc2626;color:#fff;border:0;min-height:36px;padding:6px 12px}
+  button.good{background:#16a34a;color:#fff;border:0}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse}
+  td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
+  .bar{height:14px;background:#e5e7eb;border-radius:7px;overflow:hidden}
+  .bar div{height:100%;background:#16a34a;transition:width .3s}
+  .face{font-size:18px;min-height:90px;background:#f9fafb;border-radius:8px;padding:16px;white-space:pre-wrap;margin-top:8px;word-break:break-word}
+  .rate{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .rate button{flex:1 1 90px}
+  pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;padding:12px;border-radius:8px;font-size:15px}
+  .hidden{display:none}
+  small{color:#666;line-height:1.4}
+  @media (max-width:600px){
+    main{padding:12px}
+    .stat{font-size:22px}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+<style>
+  :root {
+    --bg: #f5f0e1;
+    --card: #fbf8f0;
+    --tab: #d4b08c;
+    --tab-hover: #c9a077;
+    --tab-active: #a06f43;
+    --text: #3b2a1a;
+  }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  button, input, select, textarea, label, small, td, th {
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  header { background: #7a5230; }
+
+  /* Reiter als große Kacheln */
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    padding: 12px;
+    background: var(--bg);
+    border-bottom: none;
+    position: static;
+    overflow: visible;
+    white-space: normal;
+  }
+  nav button {
+    min-height: 90px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.15rem;
+    font-weight: bold;
+    background: var(--tab);
+    color: var(--text);
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    padding: 14px;
+  }
+  nav button:hover { background: var(--tab-hover); }
+  nav button.active { background: var(--tab-active); color: #fff; }
+
+  .card { background: var(--card); }
+  .stat { color: var(--tab-active); }
+  button.primary { background: var(--tab-active); color: #fff; border: 0; }
+
+  /* Unterkategorien */
+  .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .subbtn {
+    background: #efe2cc;
+    color: var(--text);
+    border: 1px solid var(--tab);
+    font-weight: bold;
+  }
+  .subbtn.active {
+    background: var(--tab-active);
+    color: #fff;
+    border-color: var(--tab-active);
+  }
+  .subpanel.subhidden { display: none; }
+
+  @media (max-width: 600px) {
+    nav button { min-height: 76px; font-size: 1rem; }
+  }
+</style>
+</head>
+
+<body>
+<header><h2>Studien-Cockpit</h2></header>
+<nav>
+  <button data-tab="dash" class="active">Übersicht</button>
+  <button data-tab="noten">Module & Noten</button>
+  <button data-tab="klausuren">Klausuren</button>
+  <button data-tab="plan">Lernplan</button>
+  <button data-tab="karten">Karteikarten</button>
+  <button data-tab="material">Lernmaterial</button>
+  <button data-tab="ki">KI-Übungen</button>
+  <button data-tab="einst">Einstellungen</button>
+</nav>
+
+<main>
+  <!-- ÜBERSICHT -->
+  <section id="dash">
+    <div class="grid">
+      <div class="card"><div>Ø Note (gewichtet)</div><div class="stat" id="d-avg">–</div></div>
+      <div class="card"><div>ECTS erreicht</div><div class="stat" id="d-ects">0</div></div>
+      <div class="card"><div>Module bewertet</div><div class="stat" id="d-mods">0</div></div>
+      <div class="card"><div>Nächste Klausur</div><div class="stat" id="d-next" style="font-size:17px">–</div></div>
+      <div class="card"><div>Heute zu tun</div><div class="stat" id="d-today" style="font-size:17px">–</div></div>
+    </div>
+    <div class="card">
+      <b>Fortschritt zum Studienziel</b>
+      <div class="bar"><div id="d-bar" style="width:0%"></div></div>
+      <small id="d-prog"></small><br>
+      <small id="d-soll"></small>
+    </div>
+    <div class="card">
+      <b>Nächste Klausuren</b>
+      <div id="d-exams" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- MODULE & NOTEN -->
+  <section id="noten" class="hidden">
+    <div class="card">
+      <b>Modul hinzufügen</b>
+      <div class="row" style="margin-top:8px">
+        <input id="m-name" placeholder="Modulname">
+        <input id="m-ects" type="number" inputmode="numeric" placeholder="ECTS">
+        <input id="m-sem" placeholder="Semester">
+        <input id="m-grade" type="number" inputmode="decimal" step="0.1" min="1" max="5" placeholder="Note (optional)">
+      </div>
+      <button class="primary" onclick="addModule()">Hinzufügen</button>
+      <br><small>Noten von 1,0 bis 4,0 gelten als bestanden. 5,0 wird nicht gewertet.</small>
+    </div>
+    <div class="card"><div class="tw"><table id="m-table"></table></div></div>
+  </section>
+
+  <!-- KLAUSUREN -->
+  <section id="klausuren" class="hidden">
+    <div class="card">
+      <b>Klausur hinzufügen</b>
+      <div class="row" style="margin-top:8px">
+        <select id="e-module"></select>
+        <input id="e-date" type="date">
+        <input id="e-time" type="time">
+        <input id="e-room" placeholder="Raum / Form">
+      </div>
+      <button class="primary" onclick="addExam()">Hinzufügen</button>
+    </div>
+    <div class="card"><div class="tw"><table id="e-table"></table></div></div>
+  </section>
+
+  <!-- LERNPLAN -->
+  <section id="plan" class="hidden">
+    <div class="card" id="plan-today"></div>
+    <div class="card">
+      <b>Automatischen Lernplan erstellen</b><br>
+      <small>Plant für jede anstehende Klausur Wiederholungen 21, 14, 7 und 3 Tage vorher sowie eine Generalprobe am Vortag. Bereits vorhandene Einträge werden nicht doppelt angelegt.</small><br>
+      <button class="primary" onclick="generatePlan()" style="margin-top:8px">Plan erstellen</button>
+    </div>
+    <div class="card">
+      <b>Eigene Aufgabe</b>
+      <div class="row" style="margin-top:8px">
+        <input id="p-date" type="date">
+        <select id="p-module"></select>
+        <input id="p-text" placeholder="z. B. Kapitel 4 durcharbeiten">
+      </div>
+      <button class="primary" onclick="addTask()">Hinzufügen</button>
+    </div>
+    <div class="card"><div class="tw"><table id="p-table"></table></div></div>
+  </section>
+
+  <!-- KARTEIKARTEN -->
+  <section id="karten" class="hidden">
+    <div class="card">
+      <b>Neue Karteikarte</b>
+      <div style="margin-top:8px">
+        <select id="c-module" style="margin-bottom:8px"></select>
+        <textarea id="c-front" placeholder="Vorderseite (Frage / Begriff)" style="min-height:60px;margin-bottom:8px"></textarea>
+        <textarea id="c-back" placeholder="Rückseite (Antwort / Definition)" style="min-height:60px;margin-bottom:8px"></textarea>
+      </div>
+      <button class="primary" onclick="addCard()">Karte speichern</button>
+    </div>
+    <div class="card">
+      <b>KI-Karten erzeugen</b>
+      <div class="row" style="margin-top:8px">
+        <input id="c-topic" placeholder="Thema (z. B. Break-even-Analyse)">
+        <select id="c-ai-count">
+          <option>5</option><option selected>10</option><option>20</option>
+        </select>
+      </div>
+      <button class="primary" onclick="generateCards()">Aus Lernmaterial erzeugen</button>
+      <br><small id="c-ai-status">Die KI nutzt das Lernmaterial des gewählten Moduls (Modul oben wählen). Erzeugte Karten bitte kurz prüfen.</small>
+    </div>
+    <div class="card">
+      <b>Lernsession</b>
+      <div class="row" style="margin-top:8px">
+        <select id="lf-module"></select>
+        <button class="primary auto" onclick="startSession()">Session starten</button>
+      </div>
+      <div id="session-area"></div>
+    </div>
+    <div class="card"><div class="tw"><table id="c-table"></table></div></div>
+  </section>
+
+  <!-- LERNMATERIAL -->
+  <section id="material" class="hidden">
+    <div class="card">
+      <b>Lernmaterial hinzufügen</b>
+      <div class="row" style="margin-top:8px">
+        <select id="l-module"></select>
+        <input id="l-name" placeholder="Bezeichnung (z. B. Skript Kap. 3)">
+      </div>
+      <input id="l-file" type="file" accept=".pdf,.txt,.md" style="margin-bottom:8px">
+      <textarea id="l-text" placeholder="Oder Text / Notizen hier einfügen"></textarea>
+      <br><button class="primary" onclick="

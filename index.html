@@ -53,6 +53,78 @@
   }
 </style>
 </head>
+<style>
+  :root {
+    --bg: #f5f0e1;          /* angenehmes Beige */
+    --card: #fbf8f0;
+    --tab: #d4b08c;         /* helles Braun für Reiter */
+    --tab-hover: #c9a077;
+    --tab-active: #a06f43;
+    --text: #3b2a1a;
+  }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  button, input, select, textarea, label, small, td, th {
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  header { background: #7a5230; }
+
+  /* Reiter als große Kacheln */
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    padding: 12px;
+    background: var(--bg);
+    border-bottom: none;
+    position: static;
+    overflow: visible;
+    white-space: normal;
+  }
+  nav button {
+    min-height: 90px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.15rem;
+    font-weight: bold;
+    background: var(--tab);
+    color: var(--text);
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    padding: 14px;
+  }
+  nav button:hover { background: var(--tab-hover); }
+  nav button.active { background: var(--tab-active); color: #fff; }
+
+  .card { background: var(--card); }
+  .stat { color: var(--tab-active); }
+  button.primary { background: var(--tab-active); color: #fff; border: 0; }
+
+  /* Unterkategorien */
+  .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .subbtn {
+    background: #efe2cc;
+    color: var(--text);
+    border: 1px solid var(--tab);
+    font-weight: bold;
+  }
+  .subbtn.active {
+    background: var(--tab-active);
+    color: #fff;
+    border-color: var(--tab-active);
+  }
+  .subpanel.subhidden { display: none; }
+
+  @media (max-width: 600px) {
+    nav button { min-height: 76px; font-size: 1rem; }
+  }
+</style>
+
 <body>
 <header><h2>Studien-Cockpit</h2></header>
 <nav>
@@ -759,6 +831,51 @@ $('#s-key').value = settings.apiKey;
 $('#s-model').value = settings.model;
 renderAll();
 setInterval(() => { renderDash(); renderExams(); renderPlan(); }, 60000);
+</script>
+(function () {
+  // Namen der Unterkategorien in der Reihenfolge der Abschnitte
+  const titles = {
+    dash:      ['Kennzahlen', 'Fortschritt', 'Nächste Klausuren'],
+    noten:     ['Modul hinzufügen', 'Modulliste'],
+    klausuren: ['Klausur hinzufügen', 'Klausurliste'],
+    plan:      ['Heute', 'Automatischer Plan', 'Eigene Aufgabe', 'Aufgabenliste'],
+    karten:    ['Neue Karte', 'KI-Karten', 'Lernsession', 'Kartenliste'],
+    material:  ['Hinzufügen', 'Liste'],
+    ki:        ['Übungsaufgaben', 'Ausgabe'],
+    einst:     ['Studium', 'KI', 'Daten sichern', 'Speichern']
+  };
+
+  // Unterkategorien-Leiste pro Reiter anlegen
+  document.querySelectorAll('main section').forEach(sec => {
+    const names = titles[sec.id] || [];
+    const bar = document.createElement('div');
+    bar.className = 'subnav';
+    Array.from(sec.children).forEach((el, i) => {
+      el.classList.add('subpanel');
+      const btn = document.createElement('button');
+      btn.className = 'subbtn';
+      btn.textContent = names[i] || ('Abschnitt ' + (i + 1));
+      btn.onclick = () => showSub(sec.id, i);
+      bar.appendChild(btn);
+    });
+    sec.prepend(bar);
+  });
+
+  function showSub(secId, index) {
+    const sec = document.getElementById(secId);
+    Array.from(sec.querySelectorAll(':scope > .subpanel'))
+      .forEach((el, i) => el.classList.toggle('subhidden', i !== index));
+    Array.from(sec.querySelector('.subnav').querySelectorAll('.subbtn'))
+      .forEach((b, i) => b.classList.toggle('active', i === index));
+  }
+
+  // Beim Klick auf einen Reiter die erste Unterkategorie zeigen
+  document.querySelectorAll('nav button').forEach(b =>
+    b.addEventListener('click', () => showSub(b.dataset.tab, 0)));
+
+  // Start: jeweils die erste Unterkategorie öffnen
+  Object.keys(titles).forEach(id => showSub(id, 0));
+})();
 </script>
 </body>
 </html>

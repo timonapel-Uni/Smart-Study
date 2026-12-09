@@ -25,6 +25,8 @@
     --accent-dark:#7a5230;
     --text:#3b2a1a;
     --muted:#7d6a58;
+    --ok:#5f8a4a;
+    --bad:#b84a3a;
   }
   body{
     margin:0;
@@ -76,6 +78,13 @@
   .cover-deco.left{left:-14px;bottom:-30px}
   .cover-deco.right{right:-10px;top:-24px}
 
+  /* Hinweisbox */
+  .alert-box{
+    background:#fff4dc;border:1px solid #e6c98f;border-radius:14px;
+    padding:12px 16px;margin-bottom:16px;font-size:15px;
+  }
+  .alert-box div{margin:4px 0}
+
   /* Karten */
   .card{
     background:var(--card);border:1px solid var(--border);
@@ -123,16 +132,42 @@
     position:absolute;right:-12px;bottom:-22px;font-size:120px;opacity:.10;line-height:1;pointer-events:none;
   }
 
-  /* Unterkategorien */
-  .subnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .subbtn{
-    background:#efe2cc;color:var(--text);border:1px solid var(--tile-2);
-    font-weight:bold;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;
+  /* Kachel-Mosaik innerhalb einer Klasse */
+  .subback{
+    margin-bottom:14px;background:#efe2cc;color:var(--text);border:1px solid var(--tile-2);
+    font-weight:bold;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;
   }
-  .subbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .subpanel.subhidden{display:none}
+  .subback:hover{background:#f6ecd9}
+  .subtiles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    grid-auto-flow:dense;
+    gap:12px;
+    margin-bottom:8px;
+  }
+  .subtile{
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;
+    min-height:120px;padding:16px;text-align:left;cursor:pointer;
+    background:linear-gradient(160deg,var(--card) 0%,var(--tile) 100%);
+    border:1px solid var(--border);border-radius:20px;
+    box-shadow:0 3px 10px rgba(90,60,30,.10);
+    transition:transform .18s ease, box-shadow .18s ease;
+    color:var(--text);font-weight:normal;
+  }
+  .subtile:nth-child(even){background:linear-gradient(160deg,var(--tile) 0%,var(--tile-2) 100%)}
+  .subtile:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(90,60,30,.16)}
+  .subtile:active{transform:translateY(0)}
+  .subtile.wide{grid-column:span 2;min-height:150px}
+  .st-ico{
+    width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.7);
+    display:flex;align-items:center;justify-content:center;font-size:27px;
+    box-shadow:inset 0 -2px 0 rgba(90,60,30,.08);
+  }
+  .subtile.wide .st-ico{width:72px;height:72px;font-size:38px}
+  .st-name{font-family:"Playfair Display",Georgia,serif;font-size:19px;color:var(--accent-dark);line-height:1.2}
+  .subtile.wide .st-name{font-size:24px}
 
-  /* Grundelemente der Bereiche */
+  /* Grundelemente */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .stat{font-size:26px;font-weight:700;color:var(--accent);margin-top:6px;word-break:break-word}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
@@ -144,7 +179,7 @@
   }
   input:not([type=checkbox]):not([type=file]),select{width:100%}
   input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-  input.num-sm{width:90px;flex:0 0 auto}
+  input.num-sm{width:80px;flex:0 0 auto}
   textarea{width:100%;min-height:90px}
   button{
     padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #c9b796;
@@ -152,8 +187,8 @@
   }
   button.primary{background:var(--accent);color:#fff;border:0}
   button.primary:hover{background:var(--accent-dark)}
-  button.del{background:#b84a3a;color:#fff;border:0;min-height:36px;padding:6px 12px}
-  button.good{background:#5f8a4a;color:#fff;border:0}
+  button.del{background:var(--bad);color:#fff;border:0;min-height:36px;padding:6px 12px}
+  button.good{background:var(--ok);color:#fff;border:0}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse}
   td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #e8dcc6;font-size:14px;vertical-align:middle}
@@ -167,13 +202,45 @@
   .rate button{flex:1 1 90px}
   pre{white-space:pre-wrap;word-break:break-word;background:#fbf7ee;border:1px solid var(--border);padding:12px;border-radius:12px;font-size:15px}
   small{color:var(--muted);line-height:1.4}
+  mark{background:#f1d68a;padding:0 2px;border-radius:3px;color:var(--text)}
+  .ok{color:var(--ok);font-weight:bold}
+  .bad{color:var(--bad);font-weight:bold}
 
   /* Zeitstrahl */
   .tl-track{position:relative;height:30px;background:#e9dcc5;border-radius:15px;overflow:hidden;margin:12px 0 6px}
   .tl-seg{position:absolute;top:0;height:100%;background:#d9bf9c;border-right:2px solid #fbf7ee;color:var(--text);font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center}
   .tl-seg.cur{background:var(--accent);color:#fff}
-  .tl-marker{position:absolute;top:0;bottom:0;width:3px;background:#b84a3a;transform:translateX(-50%)}
+  .tl-marker{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);transform:translateX(-50%)}
   .tl-labels{display:flex;justify-content:space-between;font-size:13px}
+
+  /* Semesterplan */
+  .sem-row{margin:12px 0}
+  .sem-label{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+  .sem-bar{height:12px;background:#e8dcc6;border-radius:6px;overflow:hidden;margin-top:4px}
+  .sem-bar div{height:100%;background:#7d9b5a}
+  .sem-bar div.over{background:#c9a24a}
+
+  /* Wochenansicht & Aufgaben */
+  .week-head{font-family:"Playfair Display",Georgia,serif;color:var(--accent-dark);margin:16px 0 4px;font-size:16px}
+  .task-line{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e8dcc6}
+  .task-line input[type=checkbox]{margin-top:4px;flex:0 0 22px}
+  .task-line.done{opacity:.55}
+  .task-line.done b{text-decoration:line-through}
+
+  /* Statistik */
+  .wk-chart{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px}
+  .wk-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .wk-bar{width:100%;max-width:44px;background:#7d9b5a;border-radius:8px 8px 0 0}
+  .wk-val{font-size:12px;color:var(--muted)}
+
+  /* Materialsuche */
+  .mat-hit{padding:10px 0;border-bottom:1px solid #e8dcc6;font-size:14px}
+  .mat-hit .snip{margin:4px 0;word-break:break-word}
+
+  /* Lernkarten-Hinweis */
+  .hint{display:block;margin-top:10px}
+
+  .subpanel.subhidden{display:none}
 
   @media (max-width:600px){
     main{padding:14px 12px 30px}
@@ -187,6 +254,11 @@
     .tile .ico{width:52px;height:52px;font-size:27px}
     .tile h3{font-size:18px}
     .tile p{font-size:12px}
+    .subtiles{grid-template-columns:1fr 1fr;gap:10px}
+    .subtile{min-height:110px;padding:12px}
+    .subtile.wide{grid-column:span 2;min-height:120px}
+    .subtile.wide .st-name{font-size:21px}
+    .st-name{font-size:16px}
     .stat{font-size:22px}
     .grid{grid-template-columns:1fr 1fr}
   }
@@ -211,6 +283,8 @@
       <p>Module, Klausuren, Lernplan und Karteikarten an einem Ort.</p>
     </div>
 
+    <div id="alerts" class="alert-box hidden"></div>
+
     <div class="card timeline-card">
       <b>Zeitstrahl Studium</b>
       <div class="tl-track" id="tl-track"></div>
@@ -227,7 +301,7 @@
 
       <button class="tile" data-tab="noten">
         <div class="ico">📚</div>
-        <div><h3>Module & Noten</h3><p>Module, ECTS und Noten verwalten</p></div>
+        <div><h3>Module & Noten</h3><p>Module, ECTS, Noten und Ziele verwalten</p></div>
       </button>
 
       <button class="tile alt" data-tab="klausuren">
@@ -237,22 +311,22 @@
 
       <button class="tile wide" data-tab="plan">
         <div class="ico">🗓️</div>
-        <div><h3>Lernplan</h3><p>Automatische Wiederholungen vor jeder Klausur und eigene Aufgaben</p></div>
+        <div><h3>Lernplan</h3><p>Automatische Wiederholungen vor jeder Klausur, Wochenansicht und eigene Aufgaben</p></div>
       </button>
 
       <button class="tile" data-tab="karten">
         <div class="ico">🃏</div>
-        <div><h3>Karteikarten</h3><p>Lernen mit Wiederholung</p></div>
+        <div><h3>Karteikarten</h3><p>Lernen mit Wiederholung und Statistik</p></div>
       </button>
 
       <button class="tile alt" data-tab="material">
         <div class="ico">📄</div>
-        <div><h3>Lernmaterial</h3><p>Skripte und Notizen</p></div>
+        <div><h3>Lernmaterial</h3><p>Skripte, Suche und Karten aus Text</p></div>
       </button>
 
       <button class="tile" data-tab="ki">
         <div class="ico">🤖</div>
-        <div><h3>KI-Übungen</h3><p>Aufgaben erstellen lassen</p></div>
+        <div><h3>KI-Übungen</h3><p>Aufgaben und Prüfungssimulation</p></div>
       </button>
 
       <button class="tile alt" data-tab="einst">
@@ -297,6 +371,19 @@
       <br><small>Noten von 1,0 bis 4,0 gelten als bestanden. 5,0 wird nicht gewertet.</small>
     </div>
     <div class="card"><div class="tw"><table id="m-table"></table></div></div>
+    <div class="card">
+      <b>Semesterplan</b>
+      <small>ECTS pro Semester. Ein Semester hat im Modell 30 ECTS.</small>
+      <div id="sem-plan"></div>
+    </div>
+    <div class="card">
+      <b>Notenrechner „Was wäre wenn“</b>
+      <small>Welchen Schnitt brauchst du in den noch offenen Modulen, um dein Ziel zu erreichen?</small>
+      <div class="row" style="margin-top:8px">
+        <div><small>Ziel-Gesamtschnitt</small><input id="nr-target" type="number" inputmode="decimal" step="0.1" min="1" max="4" value="2.0" oninput="renderCalc()"></div>
+      </div>
+      <div id="nr-out" style="margin-top:8px"></div>
+    </div>
   </section>
 
   <!-- KLAUSUREN -->
@@ -311,7 +398,10 @@
       </div>
       <button class="primary" onclick="addExam()">Hinzufügen</button>
     </div>
-    <div class="card"><div class="tw"><table id="e-table"></table></div></div>
+    <div class="card">
+      <div class="tw"><table id="e-table"></table></div>
+      <button onclick="exportICS()" style="margin-top:10px">📅 Als Kalender (.ics) exportieren</button>
+    </div>
   </section>
 
   <!-- LERNPLAN -->
@@ -331,7 +421,16 @@
       </div>
       <button class="primary" onclick="addTask()">Hinzufügen</button>
     </div>
-    <div class="card"><div class="tw"><table id="p-table"></table></div></div>
+    <div class="card">
+      <div class="rate" style="margin-top:0">
+        <button id="pv-list" class="primary" onclick="setPlanView('list')">Liste</button>
+        <button id="pv-week" onclick="setPlanView('week')">Woche</button>
+        <button onclick="moveOverdue()">Überfällige verteilen</button>
+        <button onclick="exportICS()">📅 Kalender (.ics)</button>
+      </div>
+      <div id="p-week" class="hidden"></div>
+      <div class="tw"><table id="p-table"></table></div>
+    </div>
   </section>
 
   <!-- KARTEIKARTEN -->
@@ -365,6 +464,7 @@
       <div id="session-area"></div>
     </div>
     <div class="card"><div class="tw"><table id="c-table"></table></div></div>
+    <div id="stats"></div>
   </section>
 
   <!-- LERNMATERIAL -->
@@ -380,7 +480,24 @@
       <br><button class="primary" onclick="addMaterial()" style="margin-top:8px">Speichern</button>
       <br><small>PDFs werden automatisch in Text umgewandelt. Bilder und Folien (PPTX) bitte vorher als PDF exportieren.</small>
     </div>
-    <div class="card"><div class="tw"><table id="l-table"></table></div></div>
+    <div class="card">
+      <div class="tw"><table id="l-table"></table></div>
+      <div id="mat-view" class="hidden" style="margin-top:14px">
+        <b id="mv-name"></b>
+        <br><small>Textabschnitt markieren und unten wählen, ob er als Vorder- oder Rückseite einer Karte übernommen wird.</small>
+        <div id="mv-sel" style="margin:8px 0;font-size:14px;color:var(--accent-dark)"></div>
+        <div class="rate" style="margin-top:0">
+          <button class="primary" onclick="cardFromSelection('front')">→ Vorderseite</button>
+          <button onclick="cardFromSelection('back')">→ Rückseite</button>
+        </div>
+        <pre id="mv-text" style="margin-top:10px"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <b>Lernmaterial durchsuchen</b>
+      <input id="mat-q" placeholder="Suchbegriff, z. B. Deckungsbeitrag" oninput="searchMaterials()" style="margin-top:8px">
+      <div id="mat-results" style="margin-top:10px"></div>
+    </div>
   </section>
 
   <!-- KI -->
@@ -406,6 +523,19 @@
       <br><small>Es wird das gesamte Lernmaterial des gewählten Moduls als Kontext genutzt (max. 60.000 Zeichen).</small>
     </div>
     <div class="card"><pre id="k-out">Hier erscheinen deine Übungsaufgaben.</pre></div>
+    <div class="card">
+      <b>Prüfungssimulation</b>
+      <small>Nutzt Modul und Thema aus den Übungsaufgaben oben. Die KI stellt eine Frage und bewertet deine schriftliche Antwort.</small>
+      <div class="rate" style="margin-top:8px">
+        <button class="primary" onclick="makeExamQuestion()">Prüfungsfrage erstellen</button>
+      </div>
+      <div id="x-q" style="margin-top:12px;font-size:17px;white-space:pre-wrap"></div>
+      <textarea id="x-answer" placeholder="Deine Antwort" style="margin-top:10px;min-height:120px"></textarea>
+      <div class="rate" style="margin-top:8px">
+        <button class="primary" onclick="gradeAnswer()">Antwort bewerten lassen</button>
+      </div>
+      <pre id="x-out" style="margin-top:10px">Noch keine Prüfung gestartet.</pre>
+    </div>
   </section>
 
   <!-- EINSTELLUNGEN -->
@@ -429,7 +559,8 @@
     </div>
     <div class="card">
       <b>Daten sichern & übertragen</b><br>
-      <small>Die Daten liegen nur in diesem Browser/Gerät. Mit dem Export speicherst du eine Sicherungsdatei (ohne API-Schlüssel), die du auf anderen Geräten wieder importieren kannst.</small>
+      <small>Die Daten liegen nur in diesem Browser/Gerät. Mit dem Export speicherst du eine Sicherungsdatei (ohne API-Schlüssel), die du auf anderen Geräten wieder importieren kannst.</small><br>
+      <small id="export-info"></small>
       <div class="row" style="margin-top:8px">
         <button class="primary" onclick="exportData()">Daten exportieren</button>
         <label class="auto" style="font-size:15px">
@@ -450,8 +581,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const todayStr = () => new Date().toLocaleDateString('sv-SE');
 const addDays = (s, n) => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
 const fmtISO = s => s.split('-').reverse().join('.');
 const ECTS_PER_SEMESTER = 30;
+const MAX_TASKS_PER_DAY = 3;
 
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -463,9 +596,14 @@ let exams     = store.get('exams', []);
 let materials = store.get('materials', []);
 let cards     = store.get('cards', []);
 let tasks     = store.get('tasks', []);
+let reviews   = store.get('reviews', []);
 let settings  = { target: 180, semester: 1, apiKey: '', model: 'claude-haiku-5-5', ...store.get('settings', {}) };
 if (!settings.model || settings.model === 'claude-sonnet-4-5') settings.model = 'claude-haiku-5-5';
 let session   = null;
+let planView  = 'list';
+let matViewId = null;
+let lastSel   = '';
+let examQuestion = '';
 
 function persist() {
   store.set('modules', modules);
@@ -473,6 +611,7 @@ function persist() {
   store.set('materials', materials);
   store.set('cards', cards);
   store.set('tasks', tasks);
+  store.set('reviews', reviews);
   store.set('settings', settings);
 }
 
@@ -485,7 +624,7 @@ const TAB_NAMES = {
 function openTab(id) {
   document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
-  showSub(id, 0);
+  showMenu(id);
   $('#brand').textContent = TAB_NAMES[id] || 'Smart Study';
   $('#back').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -512,6 +651,11 @@ function countdown(e) {
   return `noch ${d} Tage und ${h} Std.`;
 }
 function sortedExams() { return exams.slice().sort((a, b) => examTime(a) - examTime(b)); }
+function weekStart(s) {
+  const d = new Date(s + 'T00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.toLocaleDateString('sv-SE');
+}
 function setOptions(sel, html) {
   const prev = sel.value;
   sel.innerHTML = html;
@@ -558,7 +702,8 @@ function addModule() {
     id: uid(), name,
     ects: +$('#m-ects').value || 0,
     semester: $('#m-sem').value.trim(),
-    grade: g === '' ? null : +g
+    grade: g === '' ? null : +g,
+    goal: null
   });
   persist();
   ['#m-name', '#m-ects', '#m-sem', '#m-grade'].forEach(s => $(s).value = '');
@@ -568,6 +713,12 @@ function addModule() {
 function setGrade(id, v) {
   const m = modules.find(x => x.id === id);
   m.grade = v === '' ? null : +v;
+  persist(); renderAll();
+}
+
+function setGoal(id, v) {
+  const m = modules.find(x => x.id === id);
+  m.goal = v === '' ? null : +v;
   persist(); renderAll();
 }
 
@@ -593,13 +744,63 @@ function delItem(list, id) {
 
 function renderModules() {
   $('#m-table').innerHTML =
-    `<tr><th>Modul</th><th>Sem.</th><th>ECTS</th><th>Note</th><th></th></tr>` +
-    modules.map(m => `<tr>
-      <td>${esc(m.name)}</td><td>${esc(m.semester)}</td><td>${m.ects}</td>
-      <td><input class="num-sm" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="${m.grade ?? ''}"
-           onchange="setGrade('${m.id}', this.value)"></td>
-      <td><button class="del" onclick="delItem('modules','${m.id}')">×</button></td>
-    </tr>`).join('');
+    `<tr><th>Modul</th><th>Sem.</th><th>ECTS</th><th>Note</th><th>Ziel</th><th></th></tr>` +
+    modules.map(m => {
+      const status = (m.goal != null && m.grade != null)
+        ? `<br><small class="${m.grade <= m.goal ? 'ok' : 'bad'}">${m.grade <= m.goal ? 'erreicht' : 'verfehlt'}</small>` : '';
+      return `<tr>
+        <td>${esc(m.name)}</td><td>${esc(m.semester)}</td><td>${m.ects}</td>
+        <td><input class="num-sm" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="${m.grade ?? ''}"
+             onchange="setGrade('${m.id}', this.value)"></td>
+        <td><input class="num-sm" type="number" inputmode="decimal" step="0.1" min="1" max="4" placeholder="–" value="${m.goal ?? ''}"
+             onchange="setGoal('${m.id}', this.value)">${status}</td>
+        <td><button class="del" onclick="delItem('modules','${m.id}')">×</button></td>
+      </tr>`;
+    }).join('');
+}
+
+function renderSemesters() {
+  const groups = {};
+  modules.forEach(m => {
+    const k = m.semester || 'ohne Semester';
+    groups[k] = (groups[k] || 0) + (+m.ects || 0);
+  });
+  const keys = Object.keys(groups).sort();
+  const total = Object.values(groups).reduce((a, b) => a + b, 0);
+  $('#sem-plan').innerHTML = keys.length
+    ? keys.map(k => {
+        const v = groups[k];
+        const pct = Math.min(100, v / ECTS_PER_SEMESTER * 100);
+        return `<div class="sem-row">
+          <div class="sem-label"><b>${esc(k)}</b><span>${v} / ${ECTS_PER_SEMESTER} ECTS</span></div>
+          <div class="sem-bar"><div class="${v > ECTS_PER_SEMESTER ? 'over' : ''}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') + `<small>Gesamt: ${total} von ${settings.target} ECTS</small>`
+    : '<i>Noch keine Module</i>';
+}
+
+function renderCalc() {
+  const out = $('#nr-out');
+  const T = +$('#nr-target').value || 2;
+  const passed = modules.filter(m => m.grade != null && m.grade <= 4);
+  const wSum = passed.reduce((s, m) => s + (+m.ects || 0), 0);
+  const sumW = passed.reduce((s, m) => s + m.grade * (+m.ects || 0), 0);
+  const open = modules.filter(m => m.grade == null).reduce((s, m) => s + (+m.ects || 0), 0);
+  const f = n => n.toFixed(2).replace('.', ',');
+
+  if (!wSum && !open) { out.innerHTML = '<i>Trage Module mit ECTS ein.</i>'; return; }
+  if (!open) { out.innerHTML = `Keine offenen ECTS mehr. Dein Schnitt liegt bei <b>${f(sumW / wSum)}</b>.`; return; }
+
+  const need  = (T * (wSum + open) - sumW) / open;
+  const best  = (sumW + open) / (wSum + open);
+  const worst = (sumW + 4 * open) / (wSum + open);
+  if (need < 1) {
+    out.innerHTML = `Ziel <b>nicht erreichbar</b>. Selbst mit 1,0 in allen ${open} offenen ECTS läge der Schnitt bei ${f(best)}.`;
+  } else if (need >= 4) {
+    out.innerHTML = `Ziel <b>erreichbar</b>. Auch mit 4,0 in allen ${open} offenen ECTS bliebe der Schnitt bei höchstens ${f(worst)}.`;
+  } else {
+    out.innerHTML = `Du brauchst im Schnitt eine <b>${f(need)}</b> in den ${open} offenen ECTS.`;
+  }
 }
 
 /* ---------- Klausuren ---------- */
@@ -621,6 +822,104 @@ function renderExams() {
       <td>${countdown(e)}</td>
       <td><button class="del" onclick="delItem('exams','${e.id}')">×</button></td>
     </tr>`).join('');
+}
+
+/* ---------- Kalenderexport (.ics) ---------- */
+function icsEsc(s) {
+  return String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+function exportICS() {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Smart Study//DE', 'CALSCALE:GREGORIAN'];
+
+  exams.forEach(e => {
+    const start = e.time
+      ? `DTSTART:${e.date.replace(/-/g, '')}T${e.time.replace(':', '')}00`
+      : `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`;
+    lines.push('BEGIN:VEVENT',
+      `UID:exam-${e.id}@smart-study`,
+      `DTSTAMP:${stamp}`,
+      start,
+      e.time ? 'DURATION:PT2H' : '',
+      `SUMMARY:${icsEsc('Klausur: ' + modName(e.moduleId))}`,
+      e.room ? `LOCATION:${icsEsc(e.room)}` : '',
+      'END:VEVENT');
+  });
+
+  tasks.filter(x => !x.done).forEach(x => {
+    lines.push('BEGIN:VEVENT',
+      `UID:task-${x.id}@smart-study`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`,
+      `SUMMARY:${icsEsc('Lernen: ' + x.text)}`,
+      `DESCRIPTION:${icsEsc(modName(x.moduleId))}`,
+      'END:VEVENT');
+  });
+
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.filter(Boolean).join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `smart-study-${todayStr()}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Erinnerungen ---------- */
+function notifStatus() {
+  if (!('Notification' in window)) return 'auf diesem Gerät nicht unterstützt';
+  return { granted: 'aktiv', denied: 'im Browser blockiert', default: 'noch nicht erlaubt' }[Notification.permission];
+}
+async function requestNotif() {
+  if (!('Notification' in window)) return alert('Benachrichtigungen werden auf diesem Gerät nicht unterstützt.');
+  await Notification.requestPermission();
+  renderPlan();
+  checkReminders();
+}
+function checkReminders() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const t = todayStr();
+  const sent = store.get('notified', {});
+  let changed = false;
+  sortedExams().forEach(e => {
+    const d = daysBetween(t, e.date);
+    if (d < 0 || d > 1) return;
+    const key = `${e.id}-${t}`;
+    if (sent[key]) return;
+    sent[key] = true; changed = true;
+    try {
+      new Notification('Smart Study', {
+        body: `${d === 0 ? 'Heute' : 'Morgen'}: Klausur ${modName(e.moduleId)}${e.time ? ' um ' + e.time : ''}`
+      });
+    } catch { /* Gerät unterstützt die Anzeige nicht */ }
+  });
+  if (changed) store.set('notified', sent);
+}
+
+/* ---------- Hinweise auf der Startseite ---------- */
+function renderAlerts() {
+  const t = todayStr(), lines = [];
+  sortedExams().forEach(e => {
+    const days = daysBetween(t, e.date);
+    if (days >= 0 && days <= 7) {
+      const when = days === 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
+      lines.push(`📝 Klausur <b>${esc(modName(e.moduleId))}</b> ${when} (${fmtDate(e)})`);
+    }
+  });
+  const overdue = tasks.filter(x => !x.done && x.date < t).length;
+  if (overdue) lines.push(`⏰ ${overdue} überfällige Aufgabe(n) im Lernplan`);
+
+  const hasData = modules.length || exams.length || cards.length || materials.length;
+  if (hasData) {
+    const last = settings.lastExport;
+    const ago = last ? daysBetween(last, t) : null;
+    if (ago === null || ago >= 7) {
+      const info = last ? `Letzte Sicherung vor ${ago} Tagen` : 'Noch keine Sicherung erstellt';
+      lines.push(`💾 ${info} – unter Einstellungen exportieren`);
+    }
+  }
+  const box = $('#alerts');
+  box.classList.toggle('hidden', !lines.length);
+  box.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
 }
 
 /* ---------- Lernplan ---------- */
@@ -658,19 +957,40 @@ function addTask() {
 function toggleTask(id) {
   const t = tasks.find(x => x.id === id);
   t.done = !t.done;
-  persist(); renderPlan(); renderDash();
+  persist(); renderAll();
 }
+
+/* Überfällige Aufgaben auf die nächsten freien Tage verteilen */
+function moveOverdue() {
+  const t = todayStr();
+  const overdue = tasks.filter(x => !x.done && x.date < t).sort((a, b) => a.date.localeCompare(b.date));
+  if (!overdue.length) return alert('Keine überfälligen Aufgaben');
+  const load = d => tasks.filter(x => !x.done && x.date === d).length;
+  overdue.forEach(x => {
+    let d = t;
+    while (load(d) >= MAX_TASKS_PER_DAY) d = addDays(d, 1);
+    x.date = d;
+  });
+  persist(); renderAll();
+  alert(`${overdue.length} überfällige Aufgabe(n) verteilt (max. ${MAX_TASKS_PER_DAY} pro Tag)`);
+}
+
+function setPlanView(v) { planView = v; renderPlan(); }
 
 function renderPlan() {
   const today = todayStr();
   const dueCount = cards.filter(c => c.due <= today).length;
   const todayTasks = tasks.filter(x => x.date === today && !x.done).length;
   $('#plan-today').innerHTML =
-    `<b>Heute</b><br>${dueCount} Karteikarten fällig · ${todayTasks} offene Aufgabe(n)`;
+    `<b>Heute</b><br>${dueCount} Karteikarten fällig · ${todayTasks} offene Aufgabe(n)
+     <div class="rate"><button onclick="requestNotif()">🔔 Erinnerungen aktivieren</button></div>
+     <small>Status: ${notifStatus()}. Auf dem iPhone funktionieren Benachrichtigungen nur, wenn die App zum Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer).</small>`;
+
+  const sorted = tasks.slice().sort((a, b) => a.date.localeCompare(b.date));
 
   $('#p-table').innerHTML =
     `<tr><th>Datum</th><th>Aufgabe</th><th>✓</th><th></th></tr>` +
-    tasks.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => {
+    sorted.map(x => {
       const overdue = !x.done && x.date < today;
       return `<tr style="${overdue ? 'background:#f6dcd5' : ''}">
         <td>${fmtISO(x.date)}${overdue ? '<br><small>überfällig</small>' : ''}<br><small>${esc(modName(x.moduleId))}</small></td>
@@ -679,6 +999,26 @@ function renderPlan() {
         <td><button class="del" onclick="delItem('tasks','${x.id}')">×</button></td>
       </tr>`;
     }).join('');
+
+  const groups = {};
+  sorted.forEach(x => {
+    const k = weekStart(x.date);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(x);
+  });
+  $('#p-week').innerHTML = Object.keys(groups).map(k =>
+    `<div class="week-head">${fmtISO(k)} – ${fmtISO(addDays(k, 6))}</div>` +
+    groups[k].map(x => `<div class="task-line${x.done ? ' done' : ''}">
+        <input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggleTask('${x.id}')">
+        <div><b>${fmtISO(x.date)}</b> · ${esc(x.text)}<br>
+          <small>${esc(modName(x.moduleId))}${!x.done && x.date < today ? ' · überfällig' : ''}</small></div>
+      </div>`).join('')
+  ).join('') || '<i>Keine Aufgaben</i>';
+
+  $('#p-table').classList.toggle('hidden', planView !== 'list');
+  $('#p-week').classList.toggle('hidden', planView !== 'week');
+  $('#pv-list').className = planView === 'list' ? 'primary' : '';
+  $('#pv-week').className = planView === 'week' ? 'primary' : '';
 }
 
 /* ---------- Karteikarten ---------- */
@@ -751,16 +1091,24 @@ function startSession() {
   renderSession();
 }
 
-function flip() { session.flipped = true; renderSession(); }
+function flip() {
+  if (!session || !session.queue.length) return;
+  session.flipped = true;
+  renderSession();
+}
 
 function rate(q) {
+  if (!session || !session.queue.length) return;
   const id = session.queue.shift();
   const c = cards.find(x => x.id === id);
-  if (c) review(c, q);
+  if (c) {
+    review(c, q);
+    reviews.push({ d: todayStr(), q, c: c.id });
+  }
   if (q === 0) session.queue.push(id);
   else session.done++;
   session.flipped = false;
-  persist(); renderCards(); renderDash(); renderPlan();
+  persist(); renderCards(); renderDash(); renderPlan(); renderStats();
   renderSession();
 }
 
@@ -787,7 +1135,8 @@ function renderSession() {
            <button class="primary" onclick="rate(2)">Gut</button>
            <button class="good" onclick="rate(3)">Leicht</button>
          </div>`
-      : `<div class="rate"><button class="primary" onclick="flip()">Umdrehen</button></div>`}`;
+      : `<div class="rate"><button class="primary" onclick="flip()">Umdrehen</button></div>`}
+    <small class="hint">Tastatur: Leertaste = umdrehen, Tasten 0 bis 3 = bewerten. Wischen: nach rechts = Gut, nach links = Nochmal.</small>`;
 }
 
 function renderCards() {
@@ -805,36 +1154,298 @@ function renderCards() {
     </tr>`).join('');
 }
 
-/* ---------- Übersicht ---------- */
-function renderDash() {
-  const graded = modules.filter(m => m.grade != null);
-  const passed = graded.filter(m => m.grade <= 4.0);
-  const ects = passed.reduce((s, m) => s + (+m.ects || 0), 0);
-  const weightSum = passed.reduce((s, m) => s + (+m.ects || 0), 0);
-  const avg = weightSum ? passed.reduce((s, m) => s + m.grade * (+m.ects || 0), 0) / weightSum : null;
-
-  $('#d-avg').textContent = avg != null ? avg.toFixed(2).replace('.', ',') : '–';
-  $('#d-ects').textContent = ects;
-  $('#d-mods').textContent = `${graded.length} / ${modules.length}`;
-  const pct = settings.target ? Math.min(100, ects / settings.target * 100) : 0;
-  $('#d-bar').style.width = pct + '%';
-  $('#d-prog').textContent = `${ects} von ${settings.target} ECTS (${pct.toFixed(0)} %)`;
-
-  const soll = Math.min(settings.target, ECTS_PER_SEMESTER * (+settings.semester || 1));
-  const diff = ects - soll;
-  $('#d-soll').textContent = `Soll bis Ende Semester ${settings.semester}: ${soll} ECTS` +
-    (diff >= 0 ? ` – du liegst ${diff} ECTS vorne.` : ` – noch ${-diff} ECTS bis zum Soll.`);
-
-  const upcoming = sortedExams().filter(e => examTime(e) >= new Date());
-  $('#d-next').textContent = upcoming[0] ? `${modName(upcoming[0].moduleId)}: ${countdown(upcoming[0])}` : '–';
-  $('#d-exams').innerHTML = upcoming.slice(0, 5).map(e =>
-    `<div style="padding:4px 0">${fmtDate(e)} · <b>${esc(modName(e.moduleId))}</b><br><small>${countdown(e)}</small></div>`
-  ).join('') || '<i>Keine anstehenden Klausuren</i>';
-
+function renderStats() {
   const t = todayStr();
-  const dueCards = cards.filter(c => c.due <= t).length;
-  const dueTasks = tasks.filter(x => x.date === t && !x.done).length;
-  $('#d-today').textContent = `${dueCards} Karten · ${dueTasks} Aufgaben`;
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(addDays(t, -i));
+  const counts = days.map(d => reviews.filter(r => r.d === d).length);
+  const max = Math.max(1, ...counts);
+  const pct = (good, all) => all ? Math.round(good / all * 100) + ' %' : '–';
+  const weekRevs = reviews.filter(r => days.includes(r.d));
+  const total = reviews.length;
+  const dueNow = cards.filter(c => c.due <= t).length;
+
+  $('#stats').innerHTML = `
+    <div class="grid">
+      <div class="card"><div>Wiederholungen gesamt</div><div class="stat">${total}</div></div>
+      <div class="card"><div>Trefferquote gesamt</div><div class="stat">${pct(reviews.filter(r => r.q >= 2).length, total)}</div><small>Gut oder Leicht</small></div>
+      <div class="card"><div>Trefferquote 7 Tage</div><div class="stat">${pct(weekRevs.filter(r => r.q >= 2).length, weekRevs.length)}</div></div>
+      <div class="card"><div>Karten fällig</div><div class="stat">${dueNow}</div></div>
+    </div>
+    <div class="card">
+      <b>Wiederholungen der letzten 7 Tage</b>
+      <div class="wk-chart">${days.map((d, i) => `
+        <div class="wk-col">
+          <span class="wk-val">${counts[i]}</span>
+          <div class="wk-bar" style="height:${Math.max(3, counts[i] / max * 90)}px"></div>
+          <small>${new Date(d + 'T00:00').toLocaleDateString('de-DE', { weekday: 'short' })}</small>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* Tastatur- und Wischsteuerung der Lernsession */
+document.addEventListener('keydown', e => {
+  if (!session || !session.queue.length || !$('#session-area').offsetParent) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (!session.flipped && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault(); flip();
+  } else if (session.flipped && ['0', '1', '2', '3'].includes(e.key)) {
+    rate(+e.key);
+  }
+});
+
+let touchX = null;
+$('#session-area').addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+$('#session-area').addEventListener('touchend', e => {
+  if (touchX === null || !session || !session.flipped) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) < 70) return;
+  rate(dx > 0 ? 2 : 0);
+}, { passive: true });
+
+/* ---------- Lernmaterial: Suche & Karten aus Text ---------- */
+function searchMaterials() {
+  const q = $('#mat-q').value.trim().toLowerCase();
+  const box = $('#mat-results');
+  if (!q) { box.innerHTML = '<small>Suchbegriff eingeben, z. B. „Break-even“. Über „Öffnen“ kannst du Textstellen als Karte übernehmen.</small>'; return; }
+
+  const hits = [];
+  materials.forEach(m => {
+    const low = m.content.toLowerCase();
+    let i = low.indexOf(q), n = 0;
+    while (i !== -1 && n < 3 && hits.length < 40) {
+      hits.push({ m, i });
+      n++;
+      i = low.indexOf(q, i + q.length);
+    }
+  });
+
+  if (!hits.length) { box.innerHTML = '<i>Keine Treffer</i>'; return; }
+  box.innerHTML = `<small>${hits.length} Treffer</small>` + hits.map(({ m, i }) => {
+    const raw = m.content;
+    const s = Math.max(0, i - 80), e = Math.min(raw.length, i + q.length + 80);
+    const snip = (s > 0 ? '…' : '') + esc(raw.slice(s, i)) +
+                 '<mark>' + esc(raw.slice(i, i + q.length)) + '</mark>' +
+                 esc(raw.slice(i + q.length, e)) + (e < raw.length ? '…' : '');
+    return `<div class="mat-hit">
+      <small>${esc(m.name)} · ${esc(modName(m.moduleId))}</small>
+      <div class="snip">${snip}</div>
+      <button onclick="openMaterial('${m.id}')">Öffnen</button>
+    </div>`;
+  }).join('');
+}
+
+function openMaterial(id) {
+  const m = materials.find(x => x.id === id);
+  if (!m) return;
+  matViewId = id;
+  lastSel = '';
+  $('#mv-name').textContent = m.name;
+  $('#mv-text').textContent = m.content;
+  $('#mv-sel').textContent = '';
+  $('#mat-view').classList.remove('hidden');
+  showSub('material', 1);
+  $('#mat-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.addEventListener('selectionchange', () => {
+  const s = window.getSelection();
+  const txt = s ? s.toString().trim() : '';
+  const pre = $('#mv-text');
+  if (txt && s.anchorNode && pre && pre.contains(s.anchorNode)) {
+    lastSel = txt;
+    $('#mv-sel').textContent = 'Ausgewählt: ' + txt.slice(0, 80) + (txt.length > 80 ? '…' : '');
+  }
+});
+
+function cardFromSelection(side) {
+  if (!lastSel) return alert('Bitte zuerst einen Textabschnitt im Lernmaterial markieren');
+  const m = materials.find(x => x.id === matViewId);
+  if (!m) return;
+  $('#c-module').value = m.moduleId;
+  $(side === 'front' ? '#c-front' : '#c-back').value = lastSel;
+  openTab('karten');
+  showSub('karten', 0);
+}
+
+async function addMaterial() {
+  const mid = $('#l-module').value;
+  if (!mid) return alert('Erst ein Modul anlegen');
+  const file = $('#l-file').files[0];
+  let name = $('#l-name').value.trim();
+  let content = $('#l-text').value.trim();
+
+  try {
+    if (file) {
+      name = name || file.name;
+      const fileText = file.name.toLowerCase().endsWith('.pdf')
+        ? await pdfToText(file)
+        : await file.text();
+      content = (fileText + '\n' + content).trim();
+    }
+  } catch (err) {
+    return alert('Datei konnte nicht gelesen werden: ' + err.message);
+  }
+  if (!content) return alert('Datei oder Text angeben');
+
+  materials.push({ id: uid(), moduleId: mid, name: name || 'Notiz', content });
+  try {
+    persist();
+  } catch {
+    materials.pop();
+    return alert('Speicher voll – bitte kleinere Datei oder weniger Text speichern.');
+  }
+  $('#l-name').value = ''; $('#l-text').value = ''; $('#l-file').value = '';
+  renderAll();
+}
+
+async function pdfToText(file) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    out += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return out;
+}
+
+function renderMaterials() {
+  if (matViewId && !materials.some(m => m.id === matViewId)) {
+    matViewId = null;
+    $('#mat-view').classList.add('hidden');
+  }
+  $('#l-table').innerHTML =
+    `<tr><th>Bezeichnung</th><th>Umfang</th><th></th></tr>` +
+    materials.map(m => `<tr>
+      <td><a href="#" onclick="openMaterial('${m.id}'); return false;">${esc(m.name)}</a><br><small>${esc(modName(m.moduleId))}</small></td>
+      <td>${m.content.length.toLocaleString('de-DE')} Zeichen</td>
+      <td><button class="del" onclick="delItem('materials','${m.id}')">×</button></td>
+    </tr>`).join('');
+}
+
+/* ---------- KI-Übungen ---------- */
+async function generateExercises() {
+  const mid = $('#k-module').value;
+  const topic = $('#k-topic').value.trim();
+  if (!mid || !topic) return alert('Modul und Thema angeben');
+
+  const prompt = `Du bist ein Tutor für ein Hochschulstudium. Erstelle ${$('#k-count').value} Übungsaufgaben vom Typ "${$('#k-type').value}" zum Thema "${topic}". Richte dich vorrangig nach dem folgenden Lernmaterial. Gib die Aufgaben zuerst aus und danach einen separaten Abschnitt "Lösungen" mit kurzer Begründung.
+
+Lernmaterial:
+${materialContext(mid) || '(kein Material hinterlegt – allgemeines Fachwissen verwenden)'}`;
+
+  $('#k-out').textContent = 'Aufgaben werden erstellt …';
+  try {
+    $('#k-out').textContent = await callAI(prompt, 4000);
+  } catch (err) {
+    $('#k-out').textContent = 'Fehler: ' + err.message;
+  }
+}
+
+async function makeExamQuestion() {
+  const mid = $('#k-module').value;
+  const topic = $('#k-topic').value.trim();
+  if (!mid || !topic) return alert('Modul und Thema oben angeben');
+
+  $('#x-out').textContent = 'Frage wird erstellt …';
+  try {
+    const prompt = `Stelle genau eine anspruchsvolle Prüfungsfrage auf Hochschulniveau zum Thema "${topic}". Richte dich nach dem Lernmaterial. Antworte nur mit der Frage, ohne Lösung.
+
+Lernmaterial:
+${materialContext(mid) || '(kein Material – allgemeines Fachwissen verwenden)'}`;
+    examQuestion = (await callAI(prompt, 1000)).trim();
+    $('#x-q').textContent = examQuestion;
+    $('#x-answer').value = '';
+    $('#x-out').textContent = 'Schreibe deine Antwort und lass sie bewerten.';
+  } catch (err) {
+    $('#x-out').textContent = 'Fehler: ' + err.message;
+  }
+}
+
+async function gradeAnswer() {
+  const ans = $('#x-answer').value.trim();
+  const mid = $('#k-module').value;
+  if (!examQuestion) return alert('Zuerst eine Prüfungsfrage erstellen');
+  if (!ans) return alert('Bitte deine Antwort eintragen');
+
+  $('#x-out').textContent = 'Antwort wird bewertet …';
+  try {
+    const prompt = `Du bist Prüfer an einer Hochschule. Frage: "${examQuestion}"
+
+Antwort des Studierenden:
+"""${ans}"""
+
+Bewerte die Antwort knapp und konstruktiv:
+1. Punkte von 0 bis 10 mit kurzer Begründung
+2. Was ist richtig
+3. Was fehlt oder ist falsch
+4. Musterlösung in Stichpunkten
+
+Lernmaterial:
+${materialContext(mid) || '(kein Material – allgemeines Fachwissen verwenden)'}`;
+    $('#x-out').textContent = await callAI(prompt, 2000);
+  } catch (err) {
+    $('#x-out').textContent = 'Fehler: ' + err.message;
+  }
+}
+
+/* ---------- Export / Import ---------- */
+function exportData() {
+  settings.lastExport = todayStr();
+  persist();
+  const data = {
+    version: 3, exported: todayStr(),
+    modules, exams, materials, cards, tasks, reviews,
+    settings: { ...settings, apiKey: '' }   // API-Schlüssel wird bewusst nicht exportiert
+  };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `smart-study-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  renderAll();
+}
+
+async function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!confirm('Aktuelle Daten werden durch die Sicherung ersetzt. Fortfahren?')) { input.value = ''; return; }
+  try {
+    const d = JSON.parse(await file.text());
+    modules   = d.modules   || [];
+    exams     = d.exams     || [];
+    materials = d.materials || [];
+    cards     = d.cards     || [];
+    tasks     = d.tasks     || [];
+    reviews   = d.reviews   || [];
+    settings  = { ...settings, ...(d.settings || {}), apiKey: settings.apiKey };
+    persist();
+    location.reload();
+  } catch {
+    alert('Diese Datei konnte nicht importiert werden.');
+  }
+}
+
+/* ---------- Einstellungen ---------- */
+function saveSettings() {
+  settings.target = +$('#s-target').value || 180;
+  settings.semester = Math.min(7, Math.max(1, +$('#s-semester').value || 1));
+  settings.apiKey = $('#s-key').value.trim();
+  settings.model = $('#s-model').value.trim() || 'claude-haiku-5-5';
+  persist();
+  renderAll();
+  alert('Gespeichert');
+}
+
+function renderExportInfo() {
+  $('#export-info').textContent = settings.lastExport
+    ? 'Letzte Sicherung: ' + fmtISO(settings.lastExport)
+    : 'Noch keine Sicherung erstellt.';
 }
 
 /* ---------- Zeitstrahl (Startseite) ---------- */
@@ -873,182 +1484,138 @@ function renderTimeline() {
   }
 }
 
-/* ---------- Lernmaterial ---------- */
-async function pdfToText(file) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  let out = '';
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    out += content.items.map(it => it.str).join(' ') + '\n';
-  }
-  return out;
-}
+/* ---------- Übersicht ---------- */
+function renderDash() {
+  const graded = modules.filter(m => m.grade != null);
+  const passed = graded.filter(m => m.grade <= 4.0);
+  const ects = passed.reduce((s, m) => s + (+m.ects || 0), 0);
+  const weightSum = passed.reduce((s, m) => s + (+m.ects || 0), 0);
+  const avg = weightSum ? passed.reduce((s, m) => s + m.grade * (+m.ects || 0), 0) / weightSum : null;
 
-async function addMaterial() {
-  const mid = $('#l-module').value;
-  if (!mid) return alert('Erst ein Modul anlegen');
-  const file = $('#l-file').files[0];
-  let name = $('#l-name').value.trim();
-  let content = $('#l-text').value.trim();
+  $('#d-avg').textContent = avg != null ? avg.toFixed(2).replace('.', ',') : '–';
+  $('#d-ects').textContent = ects;
+  $('#d-mods').textContent = `${graded.length} / ${modules.length}`;
+  const pct = settings.target ? Math.min(100, ects / settings.target * 100) : 0;
+  $('#d-bar').style.width = pct + '%';
+  $('#d-prog').textContent = `${ects} von ${settings.target} ECTS (${pct.toFixed(0)} %)`;
 
-  try {
-    if (file) {
-      name = name || file.name;
-      const fileText = file.name.toLowerCase().endsWith('.pdf')
-        ? await pdfToText(file)
-        : await file.text();
-      content = (fileText + '\n' + content).trim();
-    }
-  } catch (err) {
-    return alert('Datei konnte nicht gelesen werden: ' + err.message);
-  }
-  if (!content) return alert('Datei oder Text angeben');
+  const soll = Math.min(settings.target, ECTS_PER_SEMESTER * (+settings.semester || 1));
+  const diff = ects - soll;
+  $('#d-soll').textContent = `Soll bis Ende Semester ${settings.semester}: ${soll} ECTS` +
+    (diff >= 0 ? ` – du liegst ${diff} ECTS vorne.` : ` – noch ${-diff} ECTS bis zum Soll.`);
 
-  materials.push({ id: uid(), moduleId: mid, name: name || 'Notiz', content });
-  try {
-    persist();
-  } catch {
-    materials.pop();
-    return alert('Speicher voll – bitte kleinere Datei oder weniger Text speichern.');
-  }
-  $('#l-name').value = ''; $('#l-text').value = ''; $('#l-file').value = '';
-  renderAll();
-}
+  const upcoming = sortedExams().filter(e => examTime(e) >= new Date());
+  $('#d-next').textContent = upcoming[0] ? `${modName(upcoming[0].moduleId)}: ${countdown(upcoming[0])}` : '–';
+  $('#d-exams').innerHTML = upcoming.slice(0, 5).map(e =>
+    `<div style="padding:4px 0">${fmtDate(e)} · <b>${esc(modName(e.moduleId))}</b><br><small>${countdown(e)}</small></div>`
+  ).join('') || '<i>Keine anstehenden Klausuren</i>';
 
-function renderMaterials() {
-  $('#l-table').innerHTML =
-    `<tr><th>Bezeichnung</th><th>Umfang</th><th></th></tr>` +
-    materials.map(m => `<tr>
-      <td>${esc(m.name)}<br><small>${esc(modName(m.moduleId))}</small></td>
-      <td>${m.content.length.toLocaleString('de-DE')} Zeichen</td>
-      <td><button class="del" onclick="delItem('materials','${m.id}')">×</button></td>
-    </tr>`).join('');
-}
-
-/* ---------- KI-Übungen ---------- */
-async function generateExercises() {
-  const mid = $('#k-module').value;
-  const topic = $('#k-topic').value.trim();
-  if (!mid || !topic) return alert('Modul und Thema angeben');
-
-  const prompt = `Du bist ein Tutor für ein Hochschulstudium. Erstelle ${$('#k-count').value} Übungsaufgaben vom Typ "${$('#k-type').value}" zum Thema "${topic}". Richte dich vorrangig nach dem folgenden Lernmaterial. Gib die Aufgaben zuerst aus und danach einen separaten Abschnitt "Lösungen" mit kurzer Begründung.
-
-Lernmaterial:
-${materialContext(mid) || '(kein Material hinterlegt – allgemeines Fachwissen verwenden)'}`;
-
-  $('#k-out').textContent = 'Aufgaben werden erstellt …';
-  try {
-    $('#k-out').textContent = await callAI(prompt, 4000);
-  } catch (err) {
-    $('#k-out').textContent = 'Fehler: ' + err.message;
-  }
-}
-
-/* ---------- Export / Import ---------- */
-function exportData() {
-  const data = {
-    version: 2, exported: todayStr(),
-    modules, exams, materials, cards, tasks,
-    settings: { ...settings, apiKey: '' }   // API-Schlüssel wird bewusst nicht exportiert
-  };
-  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `smart-study-${todayStr()}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-}
-
-async function importData(input) {
-  const file = input.files[0];
-  if (!file) return;
-  if (!confirm('Aktuelle Daten werden durch die Sicherung ersetzt. Fortfahren?')) { input.value = ''; return; }
-  try {
-    const d = JSON.parse(await file.text());
-    modules   = d.modules   || [];
-    exams     = d.exams     || [];
-    materials = d.materials || [];
-    cards     = d.cards     || [];
-    tasks     = d.tasks     || [];
-    settings  = { ...settings, ...(d.settings || {}), apiKey: settings.apiKey };
-    persist();
-    location.reload();
-  } catch {
-    alert('Diese Datei konnte nicht importiert werden.');
-  }
-}
-
-/* ---------- Einstellungen ---------- */
-function saveSettings() {
-  settings.target = +$('#s-target').value || 180;
-  settings.semester = Math.min(7, Math.max(1, +$('#s-semester').value || 1));
-  settings.apiKey = $('#s-key').value.trim();
-  settings.model = $('#s-model').value.trim() || 'claude-haiku-5-5';
-  persist();
-  renderAll();
-  alert('Gespeichert');
+  const t = todayStr();
+  const dueCards = cards.filter(c => c.due <= t).length;
+  const dueTasks = tasks.filter(x => x.date === t && !x.done).length;
+  $('#d-today').textContent = `${dueCards} Karten · ${dueTasks} Aufgaben`;
 }
 
 /* ---------- Start ---------- */
 function renderAll() {
   fillSelects();
+  renderAlerts();
   renderDash();
   renderTimeline();
   renderModules();
+  renderSemesters();
+  renderCalc();
   renderExams();
   renderMaterials();
   renderCards();
   renderPlan();
+  renderStats();
+  renderExportInfo();
 }
 $('#s-target').value = settings.target;
 $('#s-semester').value = settings.semester;
 $('#s-key').value = settings.apiKey;
 $('#s-model').value = settings.model;
 renderAll();
-setInterval(() => { renderDash(); renderTimeline(); renderExams(); renderPlan(); }, 60000);
+checkReminders();
+setInterval(() => {
+  renderDash(); renderTimeline(); renderExams(); renderPlan(); renderAlerts(); checkReminders();
+}, 60000);
 </script>
 
 <script>
 (function () {
-  // Unterkategorien je Bereich (Reihenfolge = Abschnitte im HTML)
+  // Bereichs-Kacheln je Klasse (Reihenfolge = Abschnitte im HTML)
   const titles = {
     dash:      ['Kennzahlen', 'Fortschritt', 'Nächste Klausuren'],
-    noten:     ['Modul hinzufügen', 'Modulliste'],
+    noten:     ['Modul hinzufügen', 'Modulliste', 'Semesterplan', 'Notenrechner'],
     klausuren: ['Klausur hinzufügen', 'Klausurliste'],
     plan:      ['Heute', 'Automatischer Plan', 'Eigene Aufgabe', 'Aufgabenliste'],
-    karten:    ['Neue Karte', 'KI-Karten', 'Lernsession', 'Kartenliste'],
-    material:  ['Hinzufügen', 'Liste'],
-    ki:        ['Übungsaufgaben', 'Ausgabe'],
+    karten:    ['Neue Karte', 'KI-Karten', 'Lernsession', 'Kartenliste', 'Statistik'],
+    material:  ['Hinzufügen', 'Liste', 'Suche'],
+    ki:        ['Übungsaufgaben', 'Ausgabe', 'Prüfungssimulation'],
     einst:     ['Studium', 'KI', 'Daten sichern', 'Speichern']
+  };
+  const icons = {
+    dash:      ['📊', '📈', '⏰'],
+    noten:     ['➕', '📋', '🗓️', '🧮'],
+    klausuren: ['➕', '📅'],
+    plan:      ['📌', '🔁', '✏️', '✅'],
+    karten:    ['🆕', '🤖', '▶️', '🗂️', '📈'],
+    material:  ['⬆️', '📚', '🔍'],
+    ki:        ['✨', '📝', '🎯'],
+    einst:     ['🎓', '🔑', '💾', '✅']
   };
 
   document.querySelectorAll('section.tab-page').forEach(sec => {
     const names = titles[sec.id] || [];
-    const bar = document.createElement('div');
-    bar.className = 'subnav';
-    Array.from(sec.children).forEach((el, i) => {
+    const iconList = icons[sec.id] || [];
+    const panels = Array.from(sec.children);
+
+    const menu = document.createElement('div');
+    menu.className = 'subtiles';
+
+    const back = document.createElement('button');
+    back.className = 'subback';
+    back.textContent = '← Alle Bereiche';
+    back.onclick = () => showMenu(sec.id);
+
+    panels.forEach((el, i) => {
       el.classList.add('subpanel');
-      const btn = document.createElement('button');
-      btn.className = 'subbtn';
-      btn.textContent = names[i] || ('Abschnitt ' + (i + 1));
-      btn.onclick = () => showSub(sec.id, i);
-      bar.appendChild(btn);
+      const t = document.createElement('button');
+      t.className = 'subtile' + (i === 0 && panels.length >= 3 ? ' wide' : '');
+      t.innerHTML =
+        `<span class="st-ico">${iconList[i] || '•'}</span>` +
+        `<span class="st-name">${names[i] || ('Abschnitt ' + (i + 1))}</span>`;
+      t.onclick = () => showSub(sec.id, i);
+      menu.appendChild(t);
     });
-    sec.prepend(bar);
+
+    sec.prepend(back);
+    sec.prepend(menu);
   });
 
+  // Kachelansicht der Klasse anzeigen
+  window.showMenu = function (secId) {
+    const sec = document.getElementById(secId);
+    if (!sec) return;
+    sec.querySelectorAll(':scope > .subpanel').forEach(el => el.classList.add('subhidden'));
+    sec.querySelector(':scope > .subtiles').classList.remove('hidden');
+    sec.querySelector(':scope > .subback').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  // Nur einen Bereich der Klasse anzeigen
   window.showSub = function (secId, index) {
     const sec = document.getElementById(secId);
     if (!sec) return;
-    Array.from(sec.querySelectorAll(':scope > .subpanel'))
-      .forEach((el, i) => el.classList.toggle('subhidden', i !== index));
-    Array.from(sec.querySelector('.subnav').querySelectorAll('.subbtn'))
-      .forEach((b, i) => b.classList.toggle('active', i === index));
+    sec.querySelectorAll(':scope > .subpanel').forEach((el, i) => el.classList.toggle('subhidden', i !== index));
+    sec.querySelector(':scope > .subtiles').classList.add('hidden');
+    sec.querySelector(':scope > .subback').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  Object.keys(titles).forEach(id => showSub(id, 0));
+  Object.keys(titles).forEach(id => showMenu(id));
 })();
 </script>
 </body>

@@ -5,140 +5,265 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Studien-Cockpit">
+<meta name="apple-mobile-web-app-title" content="Smart Study">
 <meta name="theme-color" content="#7a5230">
-<title>Studien-Cockpit</title>
+<title>Smart Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#f4f6fb;color:#222;padding-bottom:env(safe-area-inset-bottom)}
-  header{background:#1e3a8a;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-  header h2{margin:0;font-size:20px}
-  nav{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;position:sticky;top:0;z-index:5}
-  nav button{flex:0 0 auto;border:0;background:none;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:8px;font-size:15px}
-  nav button.active{background:#1e3a8a;color:#fff}
-  main{padding:16px;max-width:1000px;margin:auto}
-  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  :root{
+    --bg:#f5efe3;
+    --card:#fbf7ee;
+    --tile:#efe2cc;
+    --tile-2:#e6d0ae;
+    --border:#e2d2b6;
+    --accent:#a06f43;
+    --accent-dark:#7a5230;
+    --text:#3b2a1a;
+    --muted:#7d6a58;
+  }
+  body{
+    margin:0;
+    font-family:"Lora", Georgia, "Times New Roman", serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  button,input,select,textarea,label,small,td,th{font-family:"Lora", Georgia, serif}
+  h1,h2,h3,.brand{font-family:"Playfair Display", Georgia, serif}
+
+  /* Kopfzeile */
+  header.top{
+    position:sticky;top:0;z-index:10;
+    display:flex;align-items:center;gap:12px;
+    background:var(--accent-dark);color:#fff;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .brand{font-size:20px;font-weight:700;letter-spacing:.3px}
+  .back{
+    background:#f3e6d0;color:var(--accent-dark);border:0;font-weight:bold;
+    padding:8px 14px;min-height:40px;border-radius:999px;cursor:pointer;
+  }
+  .back:hover{background:#fff}
+
+  main{padding:20px 16px 40px;max-width:1100px;margin:auto}
+  .hidden{display:none !important}
+
+  /* Deckblatt */
+  .cover{
+    position:relative;overflow:hidden;
+    border-radius:28px;
+    padding:48px 28px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 40%),
+      radial-gradient(circle at 10% 90%, rgba(160,111,67,.18) 0, rgba(160,111,67,0) 45%),
+      linear-gradient(135deg,#f6ecd9 0%,#ead6b5 100%);
+    border:1px solid var(--border);
+    box-shadow:0 6px 20px rgba(90,60,30,.12);
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .cover-kicker{font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+  .cover h1{margin:10px 0 8px;font-size:clamp(40px,8vw,68px);color:var(--accent-dark);line-height:1.05}
+  .cover p{margin:0 auto;max-width:520px;color:var(--muted);font-style:italic;font-size:17px}
+  .cover-emoji{font-size:44px;margin-bottom:6px}
+  .cover-deco{position:absolute;font-size:120px;opacity:.12;pointer-events:none;line-height:1}
+  .cover-deco.left{left:-14px;bottom:-30px}
+  .cover-deco.right{right:-10px;top:-24px}
+
+  /* Karten */
+  .card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:18px;padding:18px;margin-bottom:16px;
+    box-shadow:0 2px 6px rgba(90,60,30,.06);
+  }
+  .timeline-card{margin-bottom:22px}
+  .timeline-card > b{font-family:"Playfair Display",Georgia,serif;font-size:18px;color:var(--accent-dark)}
+
+  /* Kachel-Mosaik der Startseite */
+  .tiles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    grid-auto-rows:minmax(150px,auto);
+    grid-auto-flow:dense;
+    gap:14px;
+  }
+  .tile{
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+    gap:10px;text-align:left;
+    background:linear-gradient(160deg,var(--card) 0%,var(--tile) 100%);
+    border:1px solid var(--border);border-radius:22px;
+    padding:18px;min-height:150px;cursor:pointer;
+    box-shadow:0 3px 10px rgba(90,60,30,.10);
+    transition:transform .18s ease, box-shadow .18s ease;
+    color:var(--text);
+  }
+  .tile:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(90,60,30,.16)}
+  .tile:active{transform:translateY(0)}
+  .tile.alt{background:linear-gradient(160deg,var(--tile) 0%,var(--tile-2) 100%)}
+  .tile.big{grid-column:span 2;grid-row:span 2;min-height:320px}
+  .tile.wide{grid-column:span 2}
+  .tile .ico{
+    width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.7);
+    display:flex;align-items:center;justify-content:center;font-size:34px;
+    box-shadow:inset 0 -2px 0 rgba(90,60,30,.08);
+  }
+  .tile.big .ico{width:96px;height:96px;font-size:52px}
+  .tile h3{margin:0;font-size:21px;color:var(--accent-dark)}
+  .tile.big h3{font-size:28px}
+  .tile p{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+  .tile.big p{font-size:16px}
+  .tile .deco{
+    position:absolute;right:-12px;bottom:-22px;font-size:120px;opacity:.10;line-height:1;pointer-events:none;
+  }
+
+  /* Unterkategorien */
+  .subnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .subbtn{
+    background:#efe2cc;color:var(--text);border:1px solid var(--tile-2);
+    font-weight:bold;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;
+  }
+  .subbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .subpanel.subhidden{display:none}
+
+  /* Grundelemente der Bereiche */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-  .stat{font-size:26px;font-weight:700;color:#1e3a8a;margin-top:6px;word-break:break-word}
+  .stat{font-size:26px;font-weight:700;color:var(--accent);margin-top:6px;word-break:break-word}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
   .row > *{flex:1 1 140px;min-width:0}
   .row > .auto{flex:0 0 auto}
-  input,select,textarea{padding:10px;border:1px solid #bbb;border-radius:8px;font-size:16px;background:#fff;max-width:100%}
+  input,select,textarea{
+    padding:10px;border:1px solid #c9b796;border-radius:10px;font-size:16px;
+    background:#fff;max-width:100%;color:var(--text);
+  }
   input:not([type=checkbox]):not([type=file]),select{width:100%}
-  input[type=checkbox]{width:22px;height:22px}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
   input.num-sm{width:90px;flex:0 0 auto}
   textarea{width:100%;min-height:90px}
-  button{padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:15px}
-  button.primary{background:#1e3a8a;color:#fff;border:0}
-  button.del{background:#dc2626;color:#fff;border:0;min-height:36px;padding:6px 12px}
-  button.good{background:#16a34a;color:#fff;border:0}
+  button{
+    padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #c9b796;
+    background:#fff;cursor:pointer;font-size:15px;color:var(--text);
+  }
+  button.primary{background:var(--accent);color:#fff;border:0}
+  button.primary:hover{background:var(--accent-dark)}
+  button.del{background:#b84a3a;color:#fff;border:0;min-height:36px;padding:6px 12px}
+  button.good{background:#5f8a4a;color:#fff;border:0}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse}
-  td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
-  .bar{height:14px;background:#e5e7eb;border-radius:7px;overflow:hidden}
-  .bar div{height:100%;background:#16a34a;transition:width .3s}
-  .face{font-size:18px;min-height:90px;background:#f9fafb;border-radius:8px;padding:16px;white-space:pre-wrap;margin-top:8px;word-break:break-word}
+  td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #e8dcc6;font-size:14px;vertical-align:middle}
+  .bar{height:14px;background:#e8dcc6;border-radius:7px;overflow:hidden}
+  .bar div{height:100%;background:#7d9b5a;transition:width .3s}
+  .face{
+    font-size:18px;min-height:90px;background:#fbf7ee;border:1px solid var(--border);
+    border-radius:12px;padding:16px;white-space:pre-wrap;margin-top:8px;word-break:break-word;
+  }
   .rate{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .rate button{flex:1 1 90px}
-  pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;padding:12px;border-radius:8px;font-size:15px}
-  .hidden{display:none}
-  small{color:#666;line-height:1.4}
+  pre{white-space:pre-wrap;word-break:break-word;background:#fbf7ee;border:1px solid var(--border);padding:12px;border-radius:12px;font-size:15px}
+  small{color:var(--muted);line-height:1.4}
+
+  /* Zeitstrahl */
+  .tl-track{position:relative;height:30px;background:#e9dcc5;border-radius:15px;overflow:hidden;margin:12px 0 6px}
+  .tl-seg{position:absolute;top:0;height:100%;background:#d9bf9c;border-right:2px solid #fbf7ee;color:var(--text);font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .tl-seg.cur{background:var(--accent);color:#fff}
+  .tl-marker{position:absolute;top:0;bottom:0;width:3px;background:#b84a3a;transform:translateX(-50%)}
+  .tl-labels{display:flex;justify-content:space-between;font-size:13px}
+
   @media (max-width:600px){
-    main{padding:12px}
+    main{padding:14px 12px 30px}
+    .cover{padding:36px 18px}
+    .tiles{grid-template-columns:1fr 1fr;gap:10px}
+    .tile{min-height:140px;padding:14px}
+    .tile.big,.tile.wide{grid-column:span 2}
+    .tile.big{grid-row:span 1;min-height:150px}
+    .tile.big h3{font-size:21px}
+    .tile.big .ico{width:64px;height:64px;font-size:34px}
+    .tile .ico{width:52px;height:52px;font-size:27px}
+    .tile h3{font-size:18px}
+    .tile p{font-size:12px}
     .stat{font-size:22px}
     .grid{grid-template-columns:1fr 1fr}
-  }
-</style>
-<style>
-  :root {
-    --bg: #f5f0e1;
-    --card: #fbf8f0;
-    --tab: #d4b08c;
-    --tab-hover: #c9a077;
-    --tab-active: #a06f43;
-    --text: #3b2a1a;
-  }
-  body {
-    font-family: "Times New Roman", Times, serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  button, input, select, textarea, label, small, td, th {
-    font-family: "Times New Roman", Times, serif;
-  }
-  header { background: #7a5230; }
-  nav {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
-    padding: 12px;
-    background: var(--bg);
-    border-bottom: none;
-    position: static;
-    overflow: visible;
-    white-space: normal;
-  }
-  nav button {
-    min-height: 90px;
-    font-family: "Times New Roman", Times, serif;
-    font-size: 1.15rem;
-    font-weight: bold;
-    background: var(--tab);
-    color: var(--text);
-    border: 0;
-    border-radius: 14px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    padding: 14px;
-  }
-  nav button:hover { background: var(--tab-hover); }
-  nav button.active { background: var(--tab-active); color: #fff; }
-  .card { background: var(--card); }
-  .stat { color: var(--tab-active); }
-  button.primary { background: var(--tab-active); color: #fff; border: 0; }
-  /* Unterkategorien */
-  .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .subbtn {
-    background: #efe2cc;
-    color: var(--text);
-    border: 1px solid var(--tab);
-    font-weight: bold;
-  }
-  .subbtn.active {
-    background: var(--tab-active);
-    color: #fff;
-    border-color: var(--tab-active);
-  }
-  .subpanel.subhidden { display: none; }
-  /* Zeitstrahl */
-  .tl-track{position:relative;height:28px;background:#e9dcc5;border-radius:14px;overflow:hidden;margin:12px 0 6px}
-  .tl-seg{position:absolute;top:0;height:100%;background:#d4b08c;border-right:2px solid #fbf8f0;color:var(--text);font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center}
-  .tl-seg.cur{background:var(--tab-active);color:#fff}
-  .tl-marker{position:absolute;top:0;bottom:0;width:3px;background:#dc2626;transform:translateX(-50%)}
-  .tl-labels{display:flex;justify-content:space-between;font-size:13px}
-  @media (max-width: 600px) {
-    nav button { min-height: 76px; font-size: 1rem; }
   }
 </style>
 </head>
 
 <body>
-<header><h2>Studien-Cockpit</h2></header>
-<nav>
-  <button data-tab="dash" class="active">Übersicht</button>
-  <button data-tab="noten">Module & Noten</button>
-  <button data-tab="klausuren">Klausuren</button>
-  <button data-tab="plan">Lernplan</button>
-  <button data-tab="karten">Karteikarten</button>
-  <button data-tab="material">Lernmaterial</button>
-  <button data-tab="ki">KI-Übungen</button>
-  <button data-tab="einst">Einstellungen</button>
-</nav>
+<header class="top">
+  <button id="back" class="back hidden" onclick="goHome()">← Startseite</button>
+  <div class="brand" id="brand">Smart Study</div>
+</header>
 
 <main>
+  <!-- STARTSEITE -->
+  <section id="home">
+    <div class="cover">
+      <span class="cover-deco left">📚</span>
+      <span class="cover-deco right">🎓</span>
+      <div class="cover-emoji">🎓</div>
+      <div class="cover-kicker">Dein Studien-Cockpit</div>
+      <h1>Smart Study</h1>
+      <p>Module, Klausuren, Lernplan und Karteikarten an einem Ort.</p>
+    </div>
+
+    <div class="card timeline-card">
+      <b>Zeitstrahl Studium</b>
+      <div class="tl-track" id="tl-track"></div>
+      <div class="tl-labels"><small>01.09.2026</small><small>Ende Feb. 2030</small></div>
+      <small id="tl-info"></small>
+    </div>
+
+    <div class="tiles">
+      <button class="tile big" data-tab="dash">
+        <div class="ico">📊</div>
+        <div><h3>Übersicht</h3><p>Notendurchschnitt, ECTS-Fortschritt und die nächsten Klausuren auf einen Blick.</p></div>
+        <span class="deco">📊</span>
+      </button>
+
+      <button class="tile" data-tab="noten">
+        <div class="ico">📚</div>
+        <div><h3>Module & Noten</h3><p>Module, ECTS und Noten verwalten</p></div>
+      </button>
+
+      <button class="tile alt" data-tab="klausuren">
+        <div class="ico">📝</div>
+        <div><h3>Klausuren</h3><p>Termine und Countdown</p></div>
+      </button>
+
+      <button class="tile wide" data-tab="plan">
+        <div class="ico">🗓️</div>
+        <div><h3>Lernplan</h3><p>Automatische Wiederholungen vor jeder Klausur und eigene Aufgaben</p></div>
+      </button>
+
+      <button class="tile" data-tab="karten">
+        <div class="ico">🃏</div>
+        <div><h3>Karteikarten</h3><p>Lernen mit Wiederholung</p></div>
+      </button>
+
+      <button class="tile alt" data-tab="material">
+        <div class="ico">📄</div>
+        <div><h3>Lernmaterial</h3><p>Skripte und Notizen</p></div>
+      </button>
+
+      <button class="tile" data-tab="ki">
+        <div class="ico">🤖</div>
+        <div><h3>KI-Übungen</h3><p>Aufgaben erstellen lassen</p></div>
+      </button>
+
+      <button class="tile alt" data-tab="einst">
+        <div class="ico">⚙️</div>
+        <div><h3>Einstellungen</h3><p>Studium, KI und Datensicherung</p></div>
+      </button>
+    </div>
+  </section>
+
   <!-- ÜBERSICHT -->
-  <section id="dash">
+  <section id="dash" class="tab-page hidden">
     <div class="grid">
       <div class="card"><div>Ø Note (gewichtet)</div><div class="stat" id="d-avg">–</div></div>
       <div class="card"><div>ECTS erreicht</div><div class="stat" id="d-ects">0</div></div>
@@ -153,19 +278,13 @@
       <small id="d-soll"></small>
     </div>
     <div class="card">
-      <b>Zeitstrahl Studium</b>
-      <div class="tl-track" id="tl-track"></div>
-      <div class="tl-labels"><small>01.09.2026</small><small>Ende Feb. 2030</small></div>
-      <small id="tl-info"></small>
-    </div>
-    <div class="card">
       <b>Nächste Klausuren</b>
       <div id="d-exams" style="margin-top:8px"></div>
     </div>
   </section>
 
   <!-- MODULE & NOTEN -->
-  <section id="noten" class="hidden">
+  <section id="noten" class="tab-page hidden">
     <div class="card">
       <b>Modul hinzufügen</b>
       <div class="row" style="margin-top:8px">
@@ -181,7 +300,7 @@
   </section>
 
   <!-- KLAUSUREN -->
-  <section id="klausuren" class="hidden">
+  <section id="klausuren" class="tab-page hidden">
     <div class="card">
       <b>Klausur hinzufügen</b>
       <div class="row" style="margin-top:8px">
@@ -196,7 +315,7 @@
   </section>
 
   <!-- LERNPLAN -->
-  <section id="plan" class="hidden">
+  <section id="plan" class="tab-page hidden">
     <div class="card" id="plan-today"></div>
     <div class="card">
       <b>Automatischen Lernplan erstellen</b><br>
@@ -216,7 +335,7 @@
   </section>
 
   <!-- KARTEIKARTEN -->
-  <section id="karten" class="hidden">
+  <section id="karten" class="tab-page hidden">
     <div class="card">
       <b>Neue Karteikarte</b>
       <div style="margin-top:8px">
@@ -249,7 +368,7 @@
   </section>
 
   <!-- LERNMATERIAL -->
-  <section id="material" class="hidden">
+  <section id="material" class="tab-page hidden">
     <div class="card">
       <b>Lernmaterial hinzufügen</b>
       <div class="row" style="margin-top:8px">
@@ -265,7 +384,7 @@
   </section>
 
   <!-- KI -->
-  <section id="ki" class="hidden">
+  <section id="ki" class="tab-page hidden">
     <div class="card">
       <b>Übungsaufgaben erstellen</b>
       <div class="row" style="margin-top:8px">
@@ -290,7 +409,7 @@
   </section>
 
   <!-- EINSTELLUNGEN -->
-  <section id="einst" class="hidden">
+  <section id="einst" class="tab-page hidden">
     <div class="card">
       <b>Studium</b>
       <div class="row" style="margin-top:8px">
@@ -357,13 +476,30 @@ function persist() {
   store.set('settings', settings);
 }
 
-/* ---------- Tabs ---------- */
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('main section').forEach(s => s.classList.toggle('hidden', s.id !== b.dataset.tab));
-  b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  window.scrollTo({ top: 0 });
-});
+/* ---------- Navigation: Startseite <-> Bereich ---------- */
+const TAB_NAMES = {
+  dash: 'Übersicht', noten: 'Module & Noten', klausuren: 'Klausuren', plan: 'Lernplan',
+  karten: 'Karteikarten', material: 'Lernmaterial', ki: 'KI-Übungen', einst: 'Einstellungen'
+};
+
+function openTab(id) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  showSub(id, 0);
+  $('#brand').textContent = TAB_NAMES[id] || 'Smart Study';
+  $('#back').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function goHome() {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  $('#home').classList.remove('hidden');
+  $('#brand').textContent = 'Smart Study';
+  $('#back').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
 
 /* ---------- Hilfsfunktionen ---------- */
 function modName(id) { const m = modules.find(x => x.id === id); return m ? m.name : '(gelöscht)'; }
@@ -536,7 +672,7 @@ function renderPlan() {
     `<tr><th>Datum</th><th>Aufgabe</th><th>✓</th><th></th></tr>` +
     tasks.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => {
       const overdue = !x.done && x.date < today;
-      return `<tr style="${overdue ? 'background:#fee2e2' : ''}">
+      return `<tr style="${overdue ? 'background:#f6dcd5' : ''}">
         <td>${fmtISO(x.date)}${overdue ? '<br><small>überfällig</small>' : ''}<br><small>${esc(modName(x.moduleId))}</small></td>
         <td>${esc(x.text)}</td>
         <td><input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggleTask('${x.id}')"></td>
@@ -643,7 +779,7 @@ function renderSession() {
   area.innerHTML = `
     <small>${session.done} erledigt · ${session.queue.length} verbleibend · ${esc(modName(c.moduleId))}</small>
     <div class="face">${esc(c.front)}${session.flipped
-      ? `<hr><span style="color:#1e3a8a">${esc(c.back)}</span>` : ''}</div>
+      ? `<hr><span style="color:#7a5230">${esc(c.back)}</span>` : ''}</div>
     ${session.flipped
       ? `<div class="rate">
            <button class="del" onclick="rate(0)">Nochmal</button>
@@ -699,11 +835,9 @@ function renderDash() {
   const dueCards = cards.filter(c => c.due <= t).length;
   const dueTasks = tasks.filter(x => x.date === t && !x.done).length;
   $('#d-today').textContent = `${dueCards} Karten · ${dueTasks} Aufgaben`;
-
-  renderTimeline();
 }
 
-/* ---------- Zeitstrahl ---------- */
+/* ---------- Zeitstrahl (Startseite) ---------- */
 const TL_START = new Date(2026, 8, 1);   // 1. September 2026
 const TL_END   = new Date(2030, 2, 1);   // 1. März 2030 (exklusiv = Ende Februar)
 const TL_SEMESTERS = 7;
@@ -823,7 +957,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `studien-cockpit-${todayStr()}.json`;
+  a.download = `smart-study-${todayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -861,6 +995,7 @@ function saveSettings() {
 function renderAll() {
   fillSelects();
   renderDash();
+  renderTimeline();
   renderModules();
   renderExams();
   renderMaterials();
@@ -872,14 +1007,14 @@ $('#s-semester').value = settings.semester;
 $('#s-key').value = settings.apiKey;
 $('#s-model').value = settings.model;
 renderAll();
-setInterval(() => { renderDash(); renderExams(); renderPlan(); }, 60000);
+setInterval(() => { renderDash(); renderTimeline(); renderExams(); renderPlan(); }, 60000);
 </script>
 
 <script>
 (function () {
-  // Namen der Unterkategorien in der Reihenfolge der Abschnitte
+  // Unterkategorien je Bereich (Reihenfolge = Abschnitte im HTML)
   const titles = {
-    dash:      ['Kennzahlen', 'Fortschritt', 'Zeitstrahl', 'Nächste Klausuren'],
+    dash:      ['Kennzahlen', 'Fortschritt', 'Nächste Klausuren'],
     noten:     ['Modul hinzufügen', 'Modulliste'],
     klausuren: ['Klausur hinzufügen', 'Klausurliste'],
     plan:      ['Heute', 'Automatischer Plan', 'Eigene Aufgabe', 'Aufgabenliste'],
@@ -889,8 +1024,7 @@ setInterval(() => { renderDash(); renderExams(); renderPlan(); }, 60000);
     einst:     ['Studium', 'KI', 'Daten sichern', 'Speichern']
   };
 
-  // Unterkategorien-Leiste pro Reiter anlegen
-  document.querySelectorAll('main section').forEach(sec => {
+  document.querySelectorAll('section.tab-page').forEach(sec => {
     const names = titles[sec.id] || [];
     const bar = document.createElement('div');
     bar.className = 'subnav';
@@ -905,19 +1039,15 @@ setInterval(() => { renderDash(); renderExams(); renderPlan(); }, 60000);
     sec.prepend(bar);
   });
 
-  function showSub(secId, index) {
+  window.showSub = function (secId, index) {
     const sec = document.getElementById(secId);
+    if (!sec) return;
     Array.from(sec.querySelectorAll(':scope > .subpanel'))
       .forEach((el, i) => el.classList.toggle('subhidden', i !== index));
     Array.from(sec.querySelector('.subnav').querySelectorAll('.subbtn'))
       .forEach((b, i) => b.classList.toggle('active', i === index));
-  }
+  };
 
-  // Beim Klick auf einen Reiter die erste Unterkategorie zeigen
-  document.querySelectorAll('nav button').forEach(b =>
-    b.addEventListener('click', () => showSub(b.dataset.tab, 0)));
-
-  // Start: jeweils die erste Unterkategorie öffnen
   Object.keys(titles).forEach(id => showSub(id, 0));
 })();
 </script>

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Studien-Cockpit">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#7a5230">
 <title>Studien-Cockpit</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
@@ -60,7 +60,6 @@
     --tab-active: #a06f43;
     --text: #3b2a1a;
   }
-
   body {
     font-family: "Times New Roman", Times, serif;
     background: var(--bg);
@@ -69,10 +68,7 @@
   button, input, select, textarea, label, small, td, th {
     font-family: "Times New Roman", Times, serif;
   }
-
   header { background: #7a5230; }
-
-  /* Reiter als große Kacheln */
   nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -98,11 +94,9 @@
   }
   nav button:hover { background: var(--tab-hover); }
   nav button.active { background: var(--tab-active); color: #fff; }
-
   .card { background: var(--card); }
   .stat { color: var(--tab-active); }
   button.primary { background: var(--tab-active); color: #fff; border: 0; }
-
   /* Unterkategorien */
   .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .subbtn {
@@ -117,7 +111,6 @@
     border-color: var(--tab-active);
   }
   .subpanel.subhidden { display: none; }
-
   @media (max-width: 600px) {
     nav button { min-height: 76px; font-size: 1rem; }
   }
